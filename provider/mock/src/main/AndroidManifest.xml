@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Runs in its own task so it behaves like a separate provider app for the interaction engine. -->
+        <activity
+            android:name=".MockProviderActivity"
+            android:exported="false"
+            android:label="@string/mock_app_name"
+            android:launchMode="singleTask"
+            android:taskAffinity="com.voxentra.mockprovider" />
+    </application>
+</manifest>

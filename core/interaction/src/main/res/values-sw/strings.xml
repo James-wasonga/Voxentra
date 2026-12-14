@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vx_accessibility_label">Msaidizi wa Voxentra kwa watoa huduma</string>
+    <string name="vx_accessibility_description">Voxentra hutumia huduma hii tu unapotumia programu ya malipo inayotumika (M-PESA, SIM Toolkit) au kiigaji cha Voxentra. Hukagua skrini iliyo wazi ili ikuongoze, na, pale tu mtoa huduma anaporuhusu, husaidia kufungua skrini au kujaza mpokeaji na kiasi ulichotamka. Kamwe haisomi, hairekodi wala haiweki PIN yako, haibonyezi kitufe cha mwisho cha kuthibitisha, na huacha kuangalia kwenye skrini yoyote ya PIN au idhini. Unaweza kuizima wakati wowote katika mipangilio ya Ufikivu.</string>
+</resources>

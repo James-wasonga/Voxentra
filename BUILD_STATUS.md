@@ -1,0 +1,89 @@
+# Voxentra — Build Status
+
+> Resume guide: read this file first, then `docs/PROVIDER_CAPABILITIES.md`. Toolchain lives outside
+> the repo at `F:\AndroidDev` (see "Environment"). Commit as the owner's git identity only: no AI
+> co-author or attribution lines (owner's instruction).
+
+## Current state
+- **Phase:** 1 of 8, feasibility (`feat/01-feasibility`)
+- **Branch:** `feat/01-feasibility` (from `main` @ `9512ba3`)
+- **Latest commit:** see `git log -1`
+- **Exact next action:** see the bottom of this file
+
+## Environment (machine-specific, not committed)
+| Tool | Location / version |
+|---|---|
+| JDK | `F:\AndroidDev\jdk21`: Temurin 21.0.13.1 |
+| Android SDK | `F:\AndroidDev\sdk`: platforms 36, 37.0 and 37.1, build-tools 37.0.0, platform-tools (adb 1.0.41 / 37.0.3) |
+| Gradle | wrapper 9.9.4. A local copy at `F:\AndroidDev\gradle-9.9.4` is used to avoid a slow re-download |
+| Gradle cache | `GRADLE_USER_HOME=F:\AndroidDev\gradle-home` (C: has too little free space) |
+| local.properties | `sdk.dir=F\:/AndroidDev/sdk` (gitignored) |
+
+Shell setup (Git Bash): `source /f/AndroidDev/env.sh`. This sets JAVA_HOME, ANDROID_HOME and GRADLE_USER_HOME and adds them to PATH.
+
+PowerShell equivalent:
+```powershell
+$env:JAVA_HOME="F:\AndroidDev\jdk21"; $env:ANDROID_HOME="F:\AndroidDev\sdk"; $env:GRADLE_USER_HOME="F:\AndroidDev\gradle-home"
+.\gradlew.bat assembleDebug
+```
+
+## Phases
+| # | Branch | Status |
+|---|---|---|
+| 1 | feat/01-feasibility | in progress |
+| 2 | feat/02-foundation | pending |
+| 3 | feat/03-voice-intelligence | pending |
+| 4 | feat/04-interaction-engine | pending |
+| 5 | feat/05-mpesa-adapter | pending |
+| 6 | feat/06-security-accessibility | pending |
+| 7 | feat/07-product-experience | pending |
+| 8 | feat/08-testing-release | pending |
+
+## Completed functionality
+- Environment inspection. The toolchain was missing and has been installed on F:.
+- Desk research on official Android and Play docs. Findings are in `docs/PROVIDER_CAPABILITIES.md`.
+- Gradle multi-module project:
+  - `:app`
+  - `:core:model` (capability model, default deny)
+  - `:core:interaction` (package-scoped accessibility service that probes capability booleans only)
+  - `:feature:diagnostics` (device probes, plus speech, TTS, biometric and launch tests)
+  - `:provider:mock` (simulator state machine and UI, labelled SIMULATOR, no PIN field)
+
+## Pending functionality
+Phases 2–8 per spec: Hilt, Room, DataStore, the language engine and corpus, the voice pipeline, the session state machine, adapters, security, the full UX, tests, docs and release.
+
+## Architectural decisions
+1. Toolchain on F: (C: is low on space). Versions are pinned in `gradle/libs.versions.toml`.
+2. Kotlin 2.4.21 rather than 2.5.0, for compatibility with Hilt and KSP metadata. AGP 9 built-in Kotlin is used, so the `kotlin-android` plugin is not applied.
+3. Live M-PESA and STK UI automation is **BLOCKED**: there is no provider permission or documentation. Voxentra uses launch plus guided handoff. The simulator demonstrates assisted navigation and field preparation.
+4. The accessibility service is `isAccessibilityTool=false`, package-scoped, deterministic and user-initiated only (Play policy). It gets its own prominent disclosure.
+5. Wake word runs as an opt-in, visible, time-limited session that matches phrases from the platform recognizer. It is not always-on.
+6. The simulator runs as a separate task (`taskAffinity`). Final submit and authorize exist only as user button handlers and are never exposed to the adapter.
+
+## Commands executed (key)
+- Toolchain install: `F:\AndroidDev\fetch.sh`, then `sdkmanager --package_file=pkgs.txt`. The `.bat` launcher splits `;` arguments, so packages are passed through a package file.
+- Build: `gradle assembleDebug testDebugUnitTest :core:model:test`
+- Build fixes:
+  - AGP 9.5.3 defaults to build-tools 36.0.0, so every Android module pins `buildToolsVersion = "37.0.0"`.
+  - Compose 1.13.1 requires compileSdk 37.1. The DSL is `compileSdk { version = release(37) { minorApiLevel = 1 } }`, and `platforms;android-37.1` was installed.
+
+## Test results
+Phase 1 (2026-12-14, JVM unit tests run by Gradle on the PC. No device or emulator was used.)
+- `gradle assembleDebug testDebugUnitTest :core:model:test`: **BUILD SUCCESSFUL**
+- 13 tests, 0 failures: core:model 3, core:interaction 3, provider:mock 7
+- `app/build/outputs/apk/debug/app-debug.apk` built (21 MB, unminified debug)
+- Physical device tests: **NOT RUN**, because no device is connected.
+
+## Physical device testing requirements
+No device is connected yet. Steps are in `docs/DEVICE_TESTING.md`.
+
+## Known issues and blockers
+- **BLOCKED (owner):** physical phone needed for locale, biometric, launch and accessibility verification.
+- **BLOCKED (provider):** no Safaricom permission or documentation for automating the M-PESA UI. Safaricom web pages return 403 to automated fetch, so the owner should review the M-PESA terms manually.
+- **UNVERIFIED:** M-PESA package name `com.safaricom.mpesa.lifestyle`.
+
+## Provider capability limitations
+See `docs/PROVIDER_CAPABILITIES.md` §4.
+
+## Exact next action
+Get the first build green, commit phase 1, merge into `main`, then start `feat/02-foundation`.

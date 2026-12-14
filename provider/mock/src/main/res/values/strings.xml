@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mock_app_name">Voxentra Simulator</string>
+    <string name="mock_banner">SIMULATOR — not M-PESA. No real money moves.</string>
+    <string name="mock_home_title">Simulated payment menu</string>
+    <string name="mock_send_money">Send Money</string>
+    <string name="mock_lipa">Lipa na (simulated)</string>
+    <string name="mock_buy_goods">Buy Goods (Till)</string>
+    <string name="mock_paybill">Pay Bill</string>
+    <string name="mock_airtime">Buy Airtime</string>
+    <string name="mock_balance">Check balance</string>
+    <string name="mock_balance_title">Balance (simulated)</string>
+    <string name="mock_balance_body">The simulator has no balance. In real M-PESA, balance is shown only by the provider after your own authorization. Voxentra never displays or invents a balance.</string>
+    <string name="mock_back">Back</string>
+    <string name="mock_field_phone">Phone number</string>
+    <string name="mock_field_amount">Amount (KES)</string>
+    <string name="mock_field_till">Till number</string>
+    <string name="mock_field_business">Business number</string>
+    <string name="mock_field_account">Account number</string>
+    <string name="mock_continue">Continue</string>
+    <string name="mock_confirm_title">Check details</string>
+    <string name="mock_confirm_note">You must tap the button yourself. Voxentra never presses it for you.</string>
+    <string name="mock_proceed">Proceed to authorization</string>
+    <string name="mock_cancel">Cancel</string>
+    <string name="mock_auth_title">Provider authorization (simulated)</string>
+    <string name="mock_auth_body">In the real M-PESA app you would now enter your M-PESA PIN inside M-PESA itself. Voxentra stops listening and observing here. This simulator never asks for a PIN.</string>
+    <string name="mock_auth_approve">Approve (simulated)</string>
+    <string name="mock_auth_decline">Decline</string>
+    <string name="mock_result_title">Simulated result</string>
+    <string name="mock_result_ok">SIMULATED approval, reference %1$s. No money moved.</string>
+    <string name="mock_result_declined">Declined in the simulator. No money moved.</string>
+    <string name="mock_done">Done</string>
+</resources>
