@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mock_app_name">Kiigaji cha Voxentra</string>
+    <string name="mock_banner">KIIGAJI — si M-PESA. Hakuna pesa halisi inayotumwa.</string>
+    <string name="mock_home_title">Menyu ya malipo ya kuigiza</string>
+    <string name="mock_send_money">Tuma Pesa</string>
+    <string name="mock_lipa">Lipa na (kuigiza)</string>
+    <string name="mock_buy_goods">Nunua Bidhaa (Till)</string>
+    <string name="mock_paybill">Lipa Bili</string>
+    <string name="mock_airtime">Nunua Airtime</string>
+    <string name="mock_balance">Angalia salio</string>
+    <string name="mock_balance_title">Salio (kuigiza)</string>
+    <string name="mock_balance_body">Kiigaji hakina salio. Katika M-PESA halisi, salio huonyeshwa na mtoa huduma pekee baada ya idhini yako. Voxentra kamwe haionyeshi wala kubuni salio.</string>
+    <string name="mock_back">Rudi</string>
+    <string name="mock_field_phone">Nambari ya simu</string>
+    <string name="mock_field_amount">Kiasi (KES)</string>
+    <string name="mock_field_till">Nambari ya Till</string>
+    <string name="mock_field_business">Nambari ya biashara</string>
+    <string name="mock_field_account">Nambari ya akaunti</string>
+    <string name="mock_continue">Endelea</string>
+    <string name="mock_confirm_title">Kagua maelezo</string>
+    <string name="mock_confirm_note">Lazima ubonyeze kitufe wewe mwenyewe. Voxentra kamwe haikibonyezi kwa niaba yako.</string>
+    <string name="mock_proceed">Endelea kwenye idhini</string>
+    <string name="mock_cancel">Ghairi</string>
+    <string name="mock_auth_title">Idhini ya mtoa huduma (kuigiza)</string>
+    <string name="mock_auth_body">Katika programu halisi ya M-PESA ungeweka PIN yako ya M-PESA ndani ya M-PESA yenyewe. Voxentra huacha kusikiliza na kuangalia hapa. Kiigaji hiki kamwe hakiombi PIN.</string>
+    <string name="mock_auth_approve">Idhinisha (kuigiza)</string>
+    <string name="mock_auth_decline">Kataa</string>
+    <string name="mock_result_title">Matokeo ya kuigiza</string>
+    <string name="mock_result_ok">Idhini ya KUIGIZA, kumbukumbu %1$s. Hakuna pesa iliyotumwa.</string>
+    <string name="mock_result_declined">Imekataliwa kwenye kiigaji. Hakuna pesa iliyotumwa.</string>
+    <string name="mock_done">Maliza</string>
+</resources>

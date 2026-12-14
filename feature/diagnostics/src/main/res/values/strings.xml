@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="diag_title">Provider compatibility diagnostics</string>
+    <string name="diag_privacy_note">Results are capability facts only. No audio, screen text, contacts or financial data are recorded.</string>
+    <string name="diag_rerun">Run checks</string>
+    <string name="diag_request_mic">Allow microphone</string>
+    <string name="diag_share">Share report</string>
+    <string name="diag_speech_test">Speech recognition test</string>
+    <string name="diag_hold_speak">Tap and speak</string>
+    <string name="diag_stop">Stop</string>
+    <string name="diag_listening">Listening…</string>
+    <string name="diag_tts_test">Speak sample</string>
+    <string name="diag_live_tests">Live device tests</string>
+    <string name="diag_biometric_test">Test device authentication</string>
+    <string name="diag_open_a11y">Open accessibility settings</string>
+    <string name="diag_probe_toggle">Probe provider screens (capability booleans only)</string>
+    <string name="diag_probe_explain">With the Voxentra accessibility service enabled and this switch on, open M-PESA or SIM Toolkit on a non-payment screen, then return here. Only counts and yes/no flags are shown. Probing stops automatically on any PIN screen. Do not start a payment while probing.</string>
+    <string name="diag_clear">Clear probe results</string>
+    <string name="diag_events">Events</string>
+    <string name="diag_launch">Launch</string>
+</resources>
