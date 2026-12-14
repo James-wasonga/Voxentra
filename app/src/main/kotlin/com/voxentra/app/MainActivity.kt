@@ -9,6 +9,7 @@ import androidx.biometric.BiometricPrompt
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
@@ -50,7 +51,8 @@ class MainActivity : FragmentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContent {
-            val settings by settingsRepo.settings.map<AppSettings, AppSettings?> { it }.collectAsStateWithLifecycle(null)
+            val settingsFlow = remember { settingsRepo.settings.map<AppSettings, AppSettings?> { it } }
+            val settings by settingsFlow.collectAsStateWithLifecycle(null)
             val s = settings ?: return@setContent // wait for first DataStore read (avoids onboarding flash)
             VoxentraTheme(s.themeMode) {
                 val nav = rememberNavController()
