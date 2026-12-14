@@ -29,9 +29,11 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import com.voxentra.feature.diagnostics.DiagnosticsScreen
+import dagger.hilt.android.AndroidEntryPoint
 import com.voxentra.provider.mock.MockProviderActivity
 
 /** Phase-1 feasibility shell: diagnostics + simulator. Replaced by the full app in later phases. */
+@AndroidEntryPoint
 class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
