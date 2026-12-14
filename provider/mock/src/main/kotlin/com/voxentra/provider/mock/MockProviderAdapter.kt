@@ -90,6 +90,9 @@ class MockProviderAdapter(
 
     override fun safeStop() = Unit // in-process simulator has no in-flight interaction to abort
 
+    /** Start every simulated handoff from a clean simulator (no leftover fields or results). */
+    fun resetSimulator() = engine.clear()
+
     /** Simulated result for the session. Always labelled simulated; never a provider-verified result. */
     val simulatedOutcome get() = engine.state.value.outcome
 

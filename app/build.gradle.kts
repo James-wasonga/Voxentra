@@ -17,7 +17,7 @@ android {
         minSdk = 26
         targetSdk = 36
         versionCode = 1
-        versionName = "0.1.0-feasibility"
+        versionName = "0.7.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -43,6 +43,11 @@ dependencies {
     implementation(project(":core:ui"))
     implementation(project(":feature:diagnostics"))
     implementation(project(":provider:mock"))
+    implementation(project(":provider:mpesa"))
+    implementation(project(":core:voice"))
+    implementation(project(":feature:assistant"))
+    implementation(project(":feature:review"))
+    implementation(project(":feature:settings"))
 
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
@@ -57,6 +62,7 @@ dependencies {
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
     implementation(libs.hilt.navigation.compose)
+    implementation(libs.androidx.navigation.compose)
 
     testImplementation(libs.junit)
 }

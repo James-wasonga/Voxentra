@@ -6,65 +6,88 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.biometric.BiometricManager.Authenticators
 import androidx.biometric.BiometricPrompt
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.voxentra.core.model.AppSettings
+import com.voxentra.core.storage.SettingsRepository
+import com.voxentra.core.ui.VoxentraTheme
+import com.voxentra.feature.assistant.AssistantScreen
 import com.voxentra.feature.diagnostics.DiagnosticsScreen
-import dagger.hilt.android.AndroidEntryPoint
+import com.voxentra.feature.review.ReviewScreen
+import com.voxentra.feature.settings.AccessibilityDisclosureScreen
+import com.voxentra.feature.settings.HistoryScreen
+import com.voxentra.feature.settings.OnboardingScreen
+import com.voxentra.feature.settings.SettingsScreen
 import com.voxentra.provider.mock.MockProviderActivity
+import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.map
+import javax.inject.Inject
 
-/** Phase-1 feasibility shell: diagnostics + simulator. Replaced by the full app in later phases. */
+object Routes {
+    const val HOME = "home"
+    const val REVIEW = "review"
+    const val SETTINGS = "settings"
+    const val HISTORY = "history"
+    const val ONBOARDING = "onboarding"
+    const val DISCLOSURE = "disclosure"
+    const val DIAGNOSTICS = "diagnostics"
+}
+
 @AndroidEntryPoint
 class MainActivity : FragmentActivity() {
+
+    @Inject lateinit var settingsRepo: SettingsRepository
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContent {
-            val scheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()
-            MaterialTheme(colorScheme = scheme) {
-                var showDiag by rememberSaveable { mutableStateOf(false) }
-                Scaffold { pad ->
-                    if (showDiag) {
-                        DiagnosticsScreen(onBiometricTest = ::biometricTest, modifier = Modifier.padding(pad))
-                    } else {
-                        Column(
-                            Modifier.fillMaxSize().padding(pad).padding(24.dp),
-                            verticalArrangement = Arrangement.spacedBy(16.dp),
-                        ) {
-                            Text("Voxentra — feasibility build", style = MaterialTheme.typography.headlineSmall)
-                            Button(onClick = { showDiag = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                                Text("Run device diagnostics")
-                            }
-                            OutlinedButton(
-                                onClick = { startActivity(MockProviderActivity.intent(this@MainActivity)) },
-                                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                            ) { Text("Open payment simulator (no real money)") }
-                        }
+            val settings by settingsRepo.settings.map<AppSettings, AppSettings?> { it }.collectAsStateWithLifecycle(null)
+            val s = settings ?: return@setContent // wait for first DataStore read (avoids onboarding flash)
+            VoxentraTheme(s.themeMode) {
+                val nav = rememberNavController()
+                NavHost(nav, startDestination = if (s.onboardingDone) Routes.HOME else Routes.ONBOARDING) {
+                    composable(Routes.ONBOARDING) {
+                        OnboardingScreen(onDone = {
+                            nav.navigate(Routes.HOME) { popUpTo(Routes.ONBOARDING) { inclusive = true } }
+                        })
+                    }
+                    composable(Routes.HOME) {
+                        AssistantScreen(
+                            onOpenReview = { if (nav.currentDestination?.route == Routes.HOME) nav.navigate(Routes.REVIEW) },
+                            onOpenSettings = { nav.navigate(Routes.SETTINGS) },
+                            onOpenHistory = { nav.navigate(Routes.HISTORY) },
+                        )
+                    }
+                    composable(Routes.REVIEW) { ReviewScreen(onClose = { nav.popBackStack(Routes.HOME, inclusive = false) }) }
+                    composable(Routes.SETTINGS) {
+                        SettingsScreen(
+                            onBack = { nav.popBackStack() },
+                            onDiagnostics = { nav.navigate(Routes.DIAGNOSTICS) },
+                            onSimulator = { startActivity(MockProviderActivity.intent(this@MainActivity)) },
+                            onOnboarding = { nav.navigate(Routes.ONBOARDING) { popUpTo(Routes.HOME) { inclusive = true } } },
+                            onDisclosure = { nav.navigate(Routes.DISCLOSURE) },
+                        )
+                    }
+                    composable(Routes.HISTORY) { HistoryScreen(onBack = { nav.popBackStack() }) }
+                    composable(Routes.DISCLOSURE) { AccessibilityDisclosureScreen(onBack = { nav.popBackStack() }) }
+                    composable(Routes.DIAGNOSTICS) {
+                        Scaffold { pad -> DiagnosticsScreen(onBiometricTest = ::biometricTest, modifier = Modifier.padding(pad)) }
                     }
                 }
             }
         }
     }
 
+    /** Diagnostics-only BiometricPrompt availability check (no payment meaning). */
     private fun biometricTest(report: (String) -> Unit) {
         val authenticators = if (Build.VERSION.SDK_INT >= 30) {
             Authenticators.BIOMETRIC_STRONG or Authenticators.DEVICE_CREDENTIAL
@@ -75,7 +98,7 @@ class MainActivity : FragmentActivity() {
             this, ContextCompat.getMainExecutor(this),
             object : BiometricPrompt.AuthenticationCallback() {
                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) =
-                    report("succeeded (type ${result.authenticationType})")
+                    report("success (type=${result.authenticationType})")
                 override fun onAuthenticationError(errorCode: Int, errString: CharSequence) =
                     report("error $errorCode: $errString")
                 override fun onAuthenticationFailed() = report("attempt not recognised")
@@ -83,8 +106,8 @@ class MainActivity : FragmentActivity() {
         )
         prompt.authenticate(
             BiometricPrompt.PromptInfo.Builder()
-                .setTitle("Voxentra test")
-                .setSubtitle("Unlocks Voxentra only. This is not your M-PESA PIN.")
+                .setTitle("Voxentra diagnostics")
+                .setSubtitle("Device unlock test. This is not your M-PESA PIN.")
                 .setAllowedAuthenticators(authenticators)
                 .build(),
         )
