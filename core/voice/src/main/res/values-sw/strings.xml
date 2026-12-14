@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wake_channel">Kusikiliza neno la kuamsha</string>
+    <string name="wake_channel_desc">Huonyeshwa Voxentra inaposikiliza \"Mambo Voxentra\". Sauti huchakatwa na huduma yako ya sauti na Voxentra haiihifadhi kamwe.</string>
+    <string name="wake_notif_title">Voxentra inasikiliza \"Mambo Voxentra\"</string>
+    <string name="wake_notif_text">Maikrofoni inatumika. Husimama yenyewe. Bonyeza Simamisha kumaliza sasa.</string>
+    <string name="wake_notif_paused">Imesitishwa wakati wa idhini ya malipo</string>
+    <string name="wake_stop">Simamisha</string>
+    <string name="wake_heard_title">Voxentra imekusikia</string>
+    <string name="wake_heard_text">Gusa ili kuendelea na ombi lako</string>
+</resources>
