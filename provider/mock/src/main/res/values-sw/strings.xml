@@ -30,4 +30,5 @@
     <string name="mock_result_ok">Idhini ya KUIGIZA, kumbukumbu %1$s. Hakuna pesa iliyotumwa.</string>
     <string name="mock_result_declined">Imekataliwa kwenye kiigaji. Hakuna pesa iliyotumwa.</string>
     <string name="mock_done">Maliza</string>
+    <string name="mock_own_number">Namba yangu mwenyewe</string>
 </resources>

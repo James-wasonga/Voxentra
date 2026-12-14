@@ -30,4 +30,5 @@
     <string name="mock_result_ok">SIMULATED approval, reference %1$s. No money moved.</string>
     <string name="mock_result_declined">Declined in the simulator. No money moved.</string>
     <string name="mock_done">Done</string>
+    <string name="mock_own_number">My own number</string>
 </resources>
