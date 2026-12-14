@@ -24,6 +24,8 @@ class MpesaAdapterTest {
         override fun isInstalled(pkg: String) = pkg in installed
         override fun hasLauncher(pkg: String) = launcher && pkg in installed
         override fun launch(pkg: String): AdapterResult { launched += pkg; return AdapterResult.Done }
+        var trustValue: PackageTrust? = PackageTrust("com.android.vending", false, "aa11")
+        override fun trust(pkg: String) = trustValue
     }
 
     private val draft = TransactionDraft(
@@ -67,6 +69,23 @@ class MpesaAdapterTest {
         sig.value = ExternalWindowSignal("com.fake.mpesa", false, 6)
         assertEquals(ProviderScreen.NOT_VISIBLE, a.screen.value.screen)
         assertFalse(a.screen.value.observable)
+    }
+
+    @Test fun `spoofed or debuggable packages cannot be launched`() = runTest(UnconfinedTestDispatcher()) {
+        val sig = MutableStateFlow(ExternalWindowSignal(null, false, 0))
+        val ops = Ops(setOf("com.safaricom.mpesa.lifestyle"))
+        ops.trustValue = PackageTrust("com.example.sideloader", false, "bb22")
+        val a = MpesaAdapter(MpesaInterface.APP, ops, sig, backgroundScope)
+        assertFalse("unknown installer", a.capabilities().allows(CapabilityLevel.SUPPORTED_LAUNCH))
+        assertTrue(a.launch() is AdapterResult.Failed)
+        ops.trustValue = PackageTrust("com.android.vending", true, "aa11")
+        assertFalse("debuggable", a.capabilities().allows(CapabilityLevel.SUPPORTED_LAUNCH))
+        ops.trustValue = PackageTrust("com.android.vending", false, "cc33")
+        val pinned = MpesaAdapter(MpesaInterface.APP, ops, sig, backgroundScope, pinnedSha256 = { "aa11" })
+        assertFalse("pin mismatch beats store installer", pinned.capabilities().allows(CapabilityLevel.SUPPORTED_LAUNCH))
+        ops.trustValue = PackageTrust("com.example.sideloader", false, "AA11")
+        assertTrue("pin match", pinned.capabilities().allows(CapabilityLevel.SUPPORTED_LAUNCH))
+        assertTrue(ops.launched.isEmpty())
     }
 
     @Test fun `guidance uses masked numbers and tells the user to enter the PIN in M-PESA only`() {
