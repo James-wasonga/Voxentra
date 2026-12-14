@@ -5,8 +5,8 @@
 > co-author or attribution lines (owner's instruction).
 
 ## Current state
-- **Phase:** 8 of 8, testing and release (phases 1–7 merged into `main`)
-- **Branch:** `feat/08-testing-release`
+- **Phase:** all 8 phases merged into `main`. Automated work is complete; **physical device verification is pending**.
+- **Branch:** `main`
 - **Latest commit:** see `git log -1`
 - **Exact next action:** see the bottom of this file
 
@@ -37,7 +37,7 @@ $env:JAVA_HOME="F:\AndroidDev\jdk21"; $env:ANDROID_HOME="F:\AndroidDev\sdk"; $en
 | 5 | feat/05-mpesa-adapter | ✅ merged |
 | 6 | feat/06-security-accessibility | ✅ merged |
 | 7 | feat/07-product-experience | ✅ merged |
-| 8 | feat/08-testing-release | in progress |
+| 8 | feat/08-testing-release | ✅ merged |
 
 ## Completed functionality
 - Environment inspection. The toolchain was missing and has been installed on F:.
@@ -99,6 +99,11 @@ $env:JAVA_HOME="F:\AndroidDev\jdk21"; $env:ANDROID_HOME="F:\AndroidDev\sdk"; $en
   - Robolectric Compose TalkBack-semantics tests.
   - `ksp.incremental=false`, a workaround for an intermittent KSP snapshot failure.
 
+- Phase 8 release:
+  - README (Windows build, install, demo), ARCHITECTURE, TEST_REPORT, RELEASE and the device product checklist (D1–D17).
+  - Optional release signing from an untracked `keystore.properties`.
+  - Lint fixes: the `HIDE_OVERLAY_WINDOWS` permission, which would have crashed review on Android 12+, and a Flow created inside composition.
+
 ## Pending functionality
 - Not built (documented as future work): a saved-payee (templates) UI, since the repository exists but no screen does; an owner signing-cert pin UI; on-device large-font and TalkBack audit.
 - Phase 8: README, ARCHITECTURE, TEST_REPORT, release instructions, final APK.
@@ -137,6 +142,7 @@ Phase 3 (2026-12-15, JVM unit tests): **BUILD SUCCESSFUL**, 67 tests, 0 failures
 - Phase 4: core:interaction 16 tests (13 controller safety scenarios), 0 failures.
 - Phase 5: provider:mock 11 tests (4 integration through controller → adapter → simulator), provider:mpesa 5 tests, 0 failures.
 - Phase 6 (2026-12-15): `gradle assembleDebug testDebugUnitTest test` **BUILD SUCCESSFUL**. **94 tests, 0 failures** (interaction 17, language 30 test methods incl. corpus, model 3, security 20, storage 3, voice 3, review 1, mock 11, mpesa 6). APK 23.6 MB.
+- Phase 8 (2026-12-15, clean build): `assembleDebug assembleRelease testDebugUnitTest test lintDebug` **BUILD SUCCESSFUL**. **102 tests, 0 failures** (99 JVM + 3 Robolectric). Lint: 0 errors, 7 warnings. Debug APK 23.5 MB; release APK 2.4 MB (R8, unsigned).
 - These are typed-text results. Accuracy on real speech-recogniser output is **not yet measured** and needs the device.
 
 ## Physical device testing requirements
@@ -151,4 +157,7 @@ No device is connected yet. Steps are in `docs/DEVICE_TESTING.md`.
 See `docs/PROVIDER_CAPABILITIES.md` §4.
 
 ## Exact next action
-(superseded) Phase 7: add Robolectric tests for the review and handoff flow, then polish the end-to-end simulator demo. Then phase 8: docs and the release APK. The owner should connect a phone (`docs/DEVICE_TESTING.md`) for device verification.
+1. **Owner:** connect an Android phone (`docs/DEVICE_TESTING.md` §1–3), install `app-debug.apk`, and run the diagnostics (§4) and the product checklist D1–D17 (§5). Never complete a real payment.
+2. Record the results in `docs/TEST_REPORT.md` §5 and the capability evidence in `docs/PROVIDER_CAPABILITIES.md` (package name, launch, STK).
+3. Have a native speaker review the Kiswahili strings and `Phrases.kt`.
+4. Before any release, work through the Play checklist in `docs/RELEASE.md`. Pushing to GitHub needs the owner's explicit go-ahead.
