@@ -147,6 +147,15 @@ does **not** change the grants above.
 
 ---
 
+### 4.1 How the matrix is enforced in code
+| Provider | Adapter | Capability source |
+|---|---|---|
+| Simulator | `provider/mock/.../MockProviderAdapter.kt` | Static: all levels with `EvidenceSource.SIMULATION` |
+| M-PESA app | `provider/mpesa/.../MpesaAdapter.kt` (`MpesaInterface.APP`) | Runtime: GUIDED_HANDOFF always. SUPPORTED_LAUNCH only if the package is installed and `getLaunchIntentForPackage` is non-null. Navigation and preparation are **never** granted. `navigate()` and `prepare()` return `NotPermitted` with guidance. |
+| SIM Toolkit | same (`MpesaInterface.SIM_TOOLKIT`) | Same as the M-PESA app |
+
+`InteractionController` checks `ProviderCapabilities.allows()` before every step. `AccessibilityActuator` checks it again before any accessibility action. Unit tests prove that a launch-only adapter never reaches `navigate` or `prepare` (`InteractionControllerTest`, `MpesaAdapterTest`).
+
 ## 5. Physical-device verification checklist (pending owner)
 
 Record each answer here with: device model, Android version, M-PESA app version and date.

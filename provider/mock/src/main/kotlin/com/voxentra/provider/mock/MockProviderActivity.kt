@@ -186,7 +186,7 @@ private fun Confirm(s: MockProviderState, e: MockProviderEngine) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(screenTitle(s.formScreen ?: MockScreen.HOME), fontWeight = FontWeight.Bold)
-            s.fields.forEach { (k, v) -> Text("${fieldLabel(k)}: $v") }
+            s.fields.forEach { (k, v) -> Text("${fieldLabel(k)}: ${if (v == MockProviderAdapter.OWN_NUMBER) stringResource(R.string.mock_own_number) else v}") }
         }
     }
     Text(stringResource(R.string.mock_confirm_note), style = MaterialTheme.typography.bodySmall)
