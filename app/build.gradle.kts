@@ -1,6 +1,8 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.hilt)
 }
 
 android {
@@ -36,6 +38,9 @@ android {
 dependencies {
     implementation(project(":core:model"))
     implementation(project(":core:interaction"))
+    implementation(project(":core:security"))
+    implementation(project(":core:storage"))
+    implementation(project(":core:ui"))
     implementation(project(":feature:diagnostics"))
     implementation(project(":provider:mock"))
 
@@ -49,4 +54,9 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.biometric)
     implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.compiler)
+    implementation(libs.hilt.navigation.compose)
+
+    testImplementation(libs.junit)
 }
