@@ -5,8 +5,8 @@
 > co-author or attribution lines (owner's instruction).
 
 ## Current state
-- **Phase:** 7 of 8, product experience (phases 1–6 merged into `main`)
-- **Branch:** `feat/07-product-experience`
+- **Phase:** 8 of 8, testing and release (phases 1–7 merged into `main`)
+- **Branch:** `feat/08-testing-release`
 - **Latest commit:** see `git log -1`
 - **Exact next action:** see the bottom of this file
 
@@ -36,8 +36,8 @@ $env:JAVA_HOME="F:\AndroidDev\jdk21"; $env:ANDROID_HOME="F:\AndroidDev\sdk"; $en
 | 4 | feat/04-interaction-engine | ✅ merged |
 | 5 | feat/05-mpesa-adapter | ✅ merged |
 | 6 | feat/06-security-accessibility | ✅ merged |
-| 7 | feat/07-product-experience | in progress |
-| 8 | feat/08-testing-release | pending |
+| 7 | feat/07-product-experience | ✅ merged |
+| 8 | feat/08-testing-release | in progress |
 
 ## Completed functionality
 - Environment inspection. The toolchain was missing and has been installed on F:.
@@ -93,8 +93,14 @@ $env:JAVA_HOME="F:\AndroidDev\jdk21"; $env:ANDROID_HOME="F:\AndroidDev\sdk"; $en
   - Opt-in on-device `AndroidContactDirectory` with deterministic name matching. The app shell uses Navigation Compose. `ForegroundTracker` is installed.
   - Deviation: product screens (home, conversation, settings, history) were built in phase 6 because the review/handoff security flow depends on the coordinator. Phase 7 covers polish and the end-to-end simulator flow.
 
+- Phase 7 product verification:
+  - End-to-end simulated journey test (Kiswahili multi-turn → review token → handoff → simulator → user authorization → UNKNOWN_RESULT; correction invalidates the token; PIN mention never drafts).
+  - EN/SW localization parity and "no copy asks for a PIN" tests.
+  - Robolectric Compose TalkBack-semantics tests.
+  - `ksp.incremental=false`, a workaround for an intermittent KSP snapshot failure.
+
 ## Pending functionality
-- Phase 7: Robolectric/Compose UI tests for the coordinator and review flow; a templates (saved payees) UI; an owner pin UI for the provider signing cert; large-font and TalkBack audit on a device.
+- Not built (documented as future work): a saved-payee (templates) UI, since the repository exists but no screen does; an owner signing-cert pin UI; on-device large-font and TalkBack audit.
 - Phase 8: README, ARCHITECTURE, TEST_REPORT, release instructions, final APK.
 
 ## Architectural decisions
@@ -145,4 +151,4 @@ No device is connected yet. Steps are in `docs/DEVICE_TESTING.md`.
 See `docs/PROVIDER_CAPABILITIES.md` §4.
 
 ## Exact next action
-Phase 7: add Robolectric tests for the review and handoff flow, then polish the end-to-end simulator demo. Then phase 8: docs and the release APK. The owner should connect a phone (`docs/DEVICE_TESTING.md`) for device verification.
+(superseded) Phase 7: add Robolectric tests for the review and handoff flow, then polish the end-to-end simulator demo. Then phase 8: docs and the release APK. The owner should connect a phone (`docs/DEVICE_TESTING.md`) for device verification.
