@@ -25,13 +25,15 @@ class VoxentraAccessibilityService : AccessibilityService() {
         event ?: return
         val pkg = event.packageName?.toString() ?: return
         if (pkg !in ALLOWED_PACKAGES) return
-        if (!ObservationGate.isOpen) return
+        if (!ObservationGate.isOpen) return // nothing at all is observed while the gate is closed
         if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED &&
             event.eventType != AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
         ) return
         val root = rootInActiveWindow
         val snap = ScreenProbe.snapshot(pkg, root?.let(::NodeAdapter), System.currentTimeMillis())
         ProviderProbeStore.publish(snap)
+        ExternalScreenObserver.publish(pkg, snap.sensitiveScreen)
+        if (snap.sensitiveScreen) ObservationGate.close() // stop observing during authorization
         listener?.invoke(pkg, snap.sensitiveScreen)
     }
 
