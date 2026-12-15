@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Microphone with sound waves, within the 66dp safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFF" android:pathData="M54,32a8,8 0 0,1 8,8v14a8,8 0 0,1 -16,0v-14a8,8 0 0,1 8,-8z" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="3.5" android:strokeLineCap="round" android:fillColor="#00000000"
+        android:pathData="M42,52a12,12 0 0,0 24,0 M54,64v8 M47,74h14" />
+    <path android:strokeColor="#5EE0B4" android:strokeWidth="3" android:strokeLineCap="round" android:fillColor="#00000000"
+        android:pathData="M34,44v12 M28,47v6 M74,44v12 M80,47v6" />
+</vector>

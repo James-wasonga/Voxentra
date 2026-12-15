@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="diag_title">Uchunguzi wa uoanifu wa watoa huduma</string>
+    <string name="diag_privacy_note">Matokeo ni taarifa za uwezo tu. Hakuna sauti, maandishi ya skrini, anwani wala data za kifedha zinazorekodiwa.</string>
+    <string name="diag_rerun">Endesha ukaguzi</string>
+    <string name="diag_request_mic">Ruhusu maikrofoni</string>
+    <string name="diag_share">Shiriki ripoti</string>
+    <string name="diag_speech_test">Jaribio la utambuzi wa sauti</string>
+    <string name="diag_hold_speak">Gusa na uongee</string>
+    <string name="diag_stop">Simama</string>
+    <string name="diag_listening">Inasikiliza…</string>
+    <string name="diag_tts_test">Tamka mfano</string>
+    <string name="diag_live_tests">Majaribio ya kifaa</string>
+    <string name="diag_biometric_test">Jaribu uthibitishaji wa kifaa</string>
+    <string name="diag_open_a11y">Fungua mipangilio ya ufikivu</string>
+    <string name="diag_probe_toggle">Chunguza skrini za mtoa huduma (ndiyo/hapana tu)</string>
+    <string name="diag_probe_explain">Huduma ya ufikivu ya Voxentra ikiwa imewashwa na swichi hii ikiwa wazi, fungua M-PESA au SIM Toolkit kwenye skrini isiyo ya malipo, kisha urudi hapa. Idadi na alama za ndiyo/hapana tu ndizo zinaonyeshwa. Uchunguzi husimama kiotomatiki kwenye skrini yoyote ya PIN. Usianze malipo wakati wa uchunguzi.</string>
+    <string name="diag_clear">Futa matokeo ya uchunguzi</string>
+    <string name="diag_events">Matukio</string>
+    <string name="diag_launch">Fungua</string>
+</resources>
