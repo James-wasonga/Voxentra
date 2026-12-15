@@ -5,8 +5,8 @@
 > co-author or attribution lines (owner's instruction).
 
 ## Current state
-- **Phase:** 3 of 8, voice intelligence (phases 1–2 merged into `main`)
-- **Branch:** `feat/03-voice-intelligence`
+- **Phase:** 4 of 8, interaction engine (phases 1–3 merged into `main`)
+- **Branch:** `feat/04-interaction-engine`
 - **Latest commit:** see `git log -1`
 - **Exact next action:** see the bottom of this file
 
@@ -32,8 +32,8 @@ $env:JAVA_HOME="F:\AndroidDev\jdk21"; $env:ANDROID_HOME="F:\AndroidDev\sdk"; $en
 |---|---|---|
 | 1 | feat/01-feasibility | ✅ merged |
 | 2 | feat/02-foundation | ✅ merged |
-| 3 | feat/03-voice-intelligence | in progress |
-| 4 | feat/04-interaction-engine | pending |
+| 3 | feat/03-voice-intelligence | ✅ merged |
+| 4 | feat/04-interaction-engine | in progress |
 | 5 | feat/05-mpesa-adapter | pending |
 | 6 | feat/06-security-accessibility | pending |
 | 7 | feat/07-product-experience | pending |
@@ -58,6 +58,18 @@ $env:JAVA_HOME="F:\AndroidDev\jdk21"; $env:ANDROID_HOME="F:\AndroidDev\sdk"; $en
     - `LocalDataEraser`
   - `core:ui`: theme, `MicButton`, and `ModeBanner` (amber is reserved for simulation).
   - Hilt in `:app` (`VoxentraApp`, `AppModule`).
+
+- Phase 3 voice intelligence:
+  - `core:language`:
+    - Deterministic EN/SW/mixed parser, number grammar (mia/elfu/laki/bob/2k), and Kenyan phone normalisation (never guesses digits).
+    - Till, paybill and account extraction, secret-mention guard, and `ConversationPlanner` (dialogue: sequential and single-utterance journeys, clarification, contact disambiguation, corrections, cancel). It emits only allowlisted `PlannedAction`s.
+    - Bilingual `Phrases`.
+  - Corpus: 136 labelled rows (`corpus.psv`), gated at ≥90%, plus a 45-row held-out set (`holdout.psv`). The first-run held-out snapshot is in `docs/results/`.
+  - `core:voice`:
+    - `AndroidSpeechEngine` (SpeechRecognizer: alternatives, confidence, partials, en-KE/sw-KE, language switching on API 34+).
+    - `VoiceFeedback` (TTS that suspends until done, for echo suppression).
+    - `WakePhraseMatcher`, `AlternativeSelector` and `MicrophoneGate`.
+    - `WakeWordService`: microphone FGS that is opt-in, time-limited, has a Stop action, and pauses during sensitive authorization.
 
 ## Pending functionality
 Phases 2–8 per spec: Hilt, Room, DataStore, the language engine and corpus, the voice pipeline, the session state machine, adapters, security, the full UX, tests, docs and release.
@@ -87,6 +99,11 @@ Phase 1 (2026-12-14, JVM unit tests run by Gradle on the PC. No device or emulat
 Phase 2 (2026-12-15, JVM unit tests):
 - `gradle assembleDebug testDebugUnitTest :core:model:test :core:security:test`: **BUILD SUCCESSFUL**
 - 34 tests, 0 failures. New: core:security 20 (state machine and redaction), core:storage 1 (masking).
+
+Phase 3 (2026-12-15, JVM unit tests): **BUILD SUCCESSFUL**, 67 tests, 0 failures.
+- Corpus (in-sample, 136 rows): 100% intent, 100% all-slot, 14/14 rejections caught.
+- **Held-out, first run before any fixes (45 rows): intent 95.6%, all-slot 93.3%, fully correct 88.9%, rejection recall 80% (4/5).** After fixing 4 generalisable gaps it is 45/45, but that later figure is in-sample.
+- These are typed-text results. Accuracy on real speech-recogniser output is **not yet measured** and needs the device.
 
 ## Physical device testing requirements
 No device is connected yet. Steps are in `docs/DEVICE_TESTING.md`.

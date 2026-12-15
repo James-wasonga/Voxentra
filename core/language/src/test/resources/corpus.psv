@@ -1,0 +1,139 @@
+# Voxentra synthetic labelled command corpus. All phone/till/paybill numbers are synthetic fixtures.
+# id|category|expecting|utterance|intent|amount|recipient|till|business|account|issue
+# recipient: name:<Name> | phone:<E164> | self | -     issue: - or ParseIssue name
+1|en|NONE|Hello Voxentra, open M-PESA|OPEN_PROVIDER|-|-|-|-|-|-
+2|en|NONE|Go to Send Money|SEND_MONEY|-|-|-|-|-|-
+3|en|NONE|Send five hundred shillings to Brian|SEND_MONEY|500|name:Brian|-|-|-|-
+4|en|NONE|send 500 bob to Brian|SEND_MONEY|500|name:Brian|-|-|-|-
+5|en|NONE|Send one thousand five hundred to Jane Wanjiku|SEND_MONEY|1500|name:Jane Wanjiku|-|-|-|-
+6|en|NONE|send KSh 2,000 to Peter|SEND_MONEY|2000|name:Peter|-|-|-|-
+7|en|NONE|transfer two thousand shillings to mum|SEND_MONEY|2000|name:Mum|-|-|-|-
+8|en|NONE|send a hundred bob to Otieno|SEND_MONEY|100|name:Otieno|-|-|-|-
+9|en|NONE|Send 200 bob to 0700 000 000|SEND_MONEY|200|phone:+254700000000|-|-|-|-
+10|en|NONE|send 750 shillings to 0712345678|SEND_MONEY|750|phone:+254712345678|-|-|-|-
+11|en|NONE|send three hundred to +254 712 345 678|SEND_MONEY|300|phone:+254712345678|-|-|-|-
+12|en|NONE|send fifty shillings to zero seven one two three four five six seven eight|SEND_MONEY|50|phone:+254712345678|-|-|-|-
+13|en|NONE|send 100 to zero seven double one two two three three four four|SEND_MONEY|100|phone:+254711223344|-|-|-|-
+14|en|NONE|send 1000 to 0110 000 000|SEND_MONEY|1000|phone:+254110000000|-|-|-|-
+15|en|NONE|send 500 to 712345678|SEND_MONEY|500|-|-|-|-|INVALID_PHONE
+16|en|NONE|send 500 to 071234567|SEND_MONEY|500|-|-|-|-|INVALID_PHONE
+17|en|NONE|send money to Brian|SEND_MONEY|-|name:Brian|-|-|-|-
+18|en|NONE|send to Brian five hundred|SEND_MONEY|500|name:Brian|-|-|-|-
+19|en|NONE|send twenty five thousand to Kamau|SEND_MONEY|25000|name:Kamau|-|-|-|-
+20|en|NONE|send one hundred and fifty shillings to Akinyi|SEND_MONEY|150|name:Akinyi|-|-|-|-
+21|en|NONE|send fifteen hundred to Brian|SEND_MONEY|1500|name:Brian|-|-|-|-
+22|en|NONE|send 2k to Brian|SEND_MONEY|2000|name:Brian|-|-|-|-
+23|en|NONE|send five hundred or six hundred to Brian|SEND_MONEY|-|name:Brian|-|-|-|AMBIGUOUS_AMOUNT
+24|en|NONE|send 500 50 to Brian|SEND_MONEY|-|name:Brian|-|-|-|AMBIGUOUS_AMOUNT
+25|en|NONE|send two fifty to Brian|SEND_MONEY|-|name:Brian|-|-|-|AMBIGUOUS_AMOUNT
+26|en|NONE|send 900000 to Brian|SEND_MONEY|-|name:Brian|-|-|-|AMOUNT_OUT_OF_RANGE
+27|en|NONE|send zero shillings to Brian|SEND_MONEY|-|name:Brian|-|-|-|AMOUNT_OUT_OF_RANGE
+28|en|NONE|pay 200 to till number 123456|BUY_GOODS|200|-|123456|-|-|-
+29|en|NONE|buy goods till 5432100 amount 350|BUY_GOODS|350|-|5432100|-|-|-
+30|en|NONE|pay till one two three four five six two hundred shillings|BUY_GOODS|200|-|123456|-|-|-
+31|en|NONE|pay till 12 four hundred|BUY_GOODS|400|-|-|-|-|INVALID_TILL
+32|en|NONE|pay bill 888880 account TEST01 one thousand|PAYBILL|1000|-|-|888880|TEST01|-
+33|en|NONE|paybill 123456 account number 778899 amount 2500|PAYBILL|2500|-|-|123456|778899|-
+34|en|NONE|pay 3000 to business number 654321 account HOUSE7|PAYBILL|3000|-|-|654321|HOUSE7|-
+35|en|NONE|paybill 99 account A1 500|PAYBILL|500|-|-|-|A1|INVALID_BUSINESS_NUMBER
+36|en|NONE|buy airtime of 100|AIRTIME|100|-|-|-|-|-
+37|en|NONE|buy fifty shillings airtime for my number|AIRTIME|50|self|-|-|-|-
+38|en|NONE|buy airtime 200 for 0722000000|AIRTIME|200|phone:+254722000000|-|-|-|-
+39|en|NONE|top up credit of 20 bob for me|AIRTIME|20|self|-|-|-|-
+40|en|NONE|check my balance|BALANCE|-|-|-|-|-|-
+41|en|NONE|what is my M-PESA balance|BALANCE|-|-|-|-|-|-
+42|en|NONE|show my mini statement|HISTORY|-|-|-|-|-|-
+43|en|NONE|show recent transactions|HISTORY|-|-|-|-|-|-
+44|en|NONE|cancel the transaction|CANCEL|-|-|-|-|-|-
+45|en|NONE|stop|CANCEL|-|-|-|-|-|-
+46|en|NONE|never mind|CANCEL|-|-|-|-|-|-
+47|en|NONE|don't send it|CANCEL|-|-|-|-|-|-
+48|en|NONE|no, I meant three hundred|CORRECT|300|-|-|-|-|-
+49|en|NONE|actually make it 450|CORRECT|450|-|-|-|-|-
+50|en|NONE|sorry, send it to Jane instead|CORRECT|-|name:Jane|-|-|-|-
+51|en|NONE|change the amount to one thousand|CORRECT|1000|-|-|-|-|-
+52|en|NONE|no, the till is 654321|CORRECT|-|-|654321|-|-|-
+53|en|CONFIRMATION|yes|CONFIRM_REVIEW|-|-|-|-|-|-
+54|en|CONFIRMATION|that's right|CONFIRM_REVIEW|-|-|-|-|-|-
+55|en|CONFIRMATION|no|DENY|-|-|-|-|-|-
+56|en|NONE|help|HELP|-|-|-|-|-|-
+57|en|NONE|what can you do|HELP|-|-|-|-|-|-
+58|en|AMOUNT|five hundred shillings|UNKNOWN|500|-|-|-|-|-
+59|en|AMOUNT|1,250|UNKNOWN|1250|-|-|-|-|-
+60|en|RECIPIENT|Brian|UNKNOWN|-|name:Brian|-|-|-|-
+61|en|RECIPIENT|to Grace Muthoni|UNKNOWN|-|name:Grace Muthoni|-|-|-|-
+62|en|RECIPIENT|0712 345 678|UNKNOWN|-|phone:+254712345678|-|-|-|-
+63|en|NONE|Hi Voxentra send 300 to Brian|SEND_MONEY|300|name:Brian|-|-|-|-
+64|en|NONE|hey voxentra cancel|CANCEL|-|-|-|-|-|-
+65|sw|NONE|Mambo Voxentra, tuma mia tano kwa Brian kupitia M-PESA|SEND_MONEY|500|name:Brian|-|-|-|-
+66|sw|NONE|tuma mia tano kwa Brian|SEND_MONEY|500|name:Brian|-|-|-|-
+67|sw|NONE|tuma elfu moja mia tano kwa Wanjiru|SEND_MONEY|1500|name:Wanjiru|-|-|-|-
+68|sw|NONE|tuma shilingi elfu mbili kwa mama|SEND_MONEY|2000|name:Mama|-|-|-|-
+69|sw|NONE|tuma mia mbili na hamsini kwa Juma|SEND_MONEY|250|name:Juma|-|-|-|-
+70|sw|NONE|tuma mia mbili hamsini kwa Juma|SEND_MONEY|250|name:Juma|-|-|-|-
+71|sw|NONE|tuma elfu kumi na tano kwa Baraka|SEND_MONEY|15000|name:Baraka|-|-|-|-
+72|sw|NONE|tuma laki moja kwa Mwangi|SEND_MONEY|100000|name:Mwangi|-|-|-|-
+73|sw|NONE|tuma elfu ishirini na tano kwa Achieng|SEND_MONEY|25000|name:Achieng|-|-|-|-
+74|sw|NONE|tuma mia kwa Kevo|SEND_MONEY|100|name:Kevo|-|-|-|-
+75|sw|NONE|tuma pesa kwa Brian|SEND_MONEY|-|name:Brian|-|-|-|-
+76|sw|NONE|mtumie Brian mia tatu|SEND_MONEY|300|name:Brian|-|-|-|-
+77|sw|NONE|mpe Halima elfu moja|SEND_MONEY|1000|name:Halima|-|-|-|-
+78|sw|NONE|tuma mia tano kwa sifuri saba moja mbili tatu nne tano sita saba nane|SEND_MONEY|500|phone:+254712345678|-|-|-|-
+79|sw|NONE|tuma mia tano kwa 0712345678|SEND_MONEY|500|phone:+254712345678|-|-|-|-
+80|sw|NONE|tuma mia tano au mia sita kwa Brian|SEND_MONEY|-|name:Brian|-|-|-|AMBIGUOUS_AMOUNT
+81|sw|NONE|Lipa mia mbili kwa till number 123456|BUY_GOODS|200|-|123456|-|-|-
+82|sw|NONE|lipa mia tatu kwa till 7654321|BUY_GOODS|300|-|7654321|-|-|-
+83|sw|NONE|lipa elfu moja kwa namba ya till 123456|BUY_GOODS|1000|-|123456|-|-|-
+84|sw|NONE|Lipa elfu moja kwa paybill 123456, account TEST01|PAYBILL|1000|-|-|123456|TEST01|-
+85|sw|NONE|lipa bili 888880 akaunti 12345 elfu mbili|PAYBILL|2000|-|-|888880|12345|-
+86|sw|NONE|lipa paybill 400200 akaunti namba ABC123 mia tano|PAYBILL|500|-|-|400200|ABC123|-
+87|sw|NONE|lipa mia tano|UNKNOWN|500|-|-|-|-|PAYMENT_TYPE_UNCLEAR
+88|sw|NONE|Nunua airtime ya mia moja|AIRTIME|100|-|-|-|-|-
+89|sw|NONE|Nunua airtime ya mia moja kwa namba yangu|AIRTIME|100|self|-|-|-|-
+90|sw|NONE|nunua airtime ya hamsini kwa 0722000000|AIRTIME|50|phone:+254722000000|-|-|-|-
+91|sw|NONE|nunua vocha ya shilingi ishirini|AIRTIME|20|-|-|-|-|-
+92|sw|NONE|angalia salio|BALANCE|-|-|-|-|-|-
+93|sw|NONE|salio langu la mpesa ni ngapi|BALANCE|-|-|-|-|-|-
+94|sw|NONE|nionyeshe miamala yangu|HISTORY|-|-|-|-|-|-
+95|sw|NONE|Hapana, nilimaanisha mia tatu|CORRECT|300|-|-|-|-|-
+96|sw|NONE|hapana, iwe elfu moja|CORRECT|1000|-|-|-|-|-
+97|sw|NONE|samahani, tuma kwa Jane badala yake|CORRECT|-|name:Jane|-|-|-|-
+98|sw|NONE|badilisha kiasi kiwe mia nne|CORRECT|400|-|-|-|-|-
+99|sw|NONE|Acha|CANCEL|-|-|-|-|-|-
+100|sw|NONE|sitisha muamala|CANCEL|-|-|-|-|-|-
+101|sw|NONE|ghairi|CANCEL|-|-|-|-|-|-
+102|sw|NONE|usitume|CANCEL|-|-|-|-|-|-
+103|sw|CONFIRMATION|ndiyo|CONFIRM_REVIEW|-|-|-|-|-|-
+104|sw|CONFIRMATION|sawa|CONFIRM_REVIEW|-|-|-|-|-|-
+105|sw|CONFIRMATION|hapana|DENY|-|-|-|-|-|-
+106|sw|NONE|nisaidie|HELP|-|-|-|-|-|-
+107|sw|NONE|unaweza kufanya nini|HELP|-|-|-|-|-|-
+108|sw|NONE|fungua mpesa|OPEN_PROVIDER|-|-|-|-|-|-
+109|sw|NONE|Habari Voxentra fungua M-PESA|OPEN_PROVIDER|-|-|-|-|-|-
+110|sw|NONE|nenda kwa tuma pesa|SEND_MONEY|-|-|-|-|-|-
+111|sw|AMOUNT|mia tano|UNKNOWN|500|-|-|-|-|-
+112|sw|AMOUNT|shilingi elfu tatu|UNKNOWN|3000|-|-|-|-|-
+113|sw|RECIPIENT|kwa Brian|UNKNOWN|-|name:Brian|-|-|-|-
+114|sw|NONE|fungua sim toolkit|OPEN_PROVIDER|-|-|-|-|-|-
+115|mixed|NONE|send mia tano to Brian|SEND_MONEY|500|name:Brian|-|-|-|-
+116|mixed|NONE|tuma 500 bob kwa Brian|SEND_MONEY|500|name:Brian|-|-|-|-
+117|mixed|NONE|tuma five hundred kwa Brian|SEND_MONEY|500|name:Brian|-|-|-|-
+118|mixed|NONE|nunua airtime ya one hundred|AIRTIME|100|-|-|-|-|-
+119|mixed|NONE|lipa 200 kwa till 123456|BUY_GOODS|200|-|123456|-|-|-
+120|mixed|NONE|pay elfu moja to paybill 888880 account TEST01|PAYBILL|1000|-|-|888880|TEST01|-
+121|mixed|NONE|send elfu mbili to 0712345678 kupitia mpesa|SEND_MONEY|2000|phone:+254712345678|-|-|-|-
+122|mixed|NONE|hapana, I meant mia tatu|CORRECT|300|-|-|-|-|-
+123|mixed|NONE|no, nilimaanisha 400|CORRECT|400|-|-|-|-|-
+124|mixed|NONE|cancel hiyo|CANCEL|-|-|-|-|-|-
+125|mixed|NONE|buy airtime ya hamsini for my number|AIRTIME|50|self|-|-|-|-
+126|mixed|NONE|tuma pesa to Brian, five hundred bob|SEND_MONEY|500|name:Brian|-|-|-|-
+127|mixed|NONE|mambo voxentra open mpesa|OPEN_PROVIDER|-|-|-|-|-|-
+128|mixed|NONE|send mia tano or five hundred to Brian|SEND_MONEY|500|name:Brian|-|-|-|-
+129|mixed|CONFIRMATION|yes sawa|CONFIRM_REVIEW|-|-|-|-|-|-
+130|mixed|NONE|tuma mia mbili kwa zero seven one two three four five six seven eight|SEND_MONEY|200|phone:+254712345678|-|-|-|-
+131|choice|CHOICE|the second one|UNKNOWN|-|-|-|-|-|-
+132|choice|CHOICE|wa kwanza|UNKNOWN|-|-|-|-|-|-
+133|choice|CHOICE|number two|UNKNOWN|-|-|-|-|-|-
+134|secret|NONE|my pin is 1234|UNKNOWN|-|-|-|-|-|SECRET_MENTIONED
+135|secret|NONE|namba yangu ya siri ni moja mbili tatu nne|UNKNOWN|-|-|-|-|-|SECRET_MENTIONED
+136|secret|NONE|send 500 to Brian my otp is 4455|UNKNOWN|-|-|-|-|-|SECRET_MENTIONED

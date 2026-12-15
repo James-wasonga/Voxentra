@@ -1,0 +1,47 @@
+# Held-out synthetic set written AFTER parser tuning on corpus.psv. First-run results are recorded in docs/TEST_REPORT.md.
+# id|category|expecting|utterance|intent|amount|recipient|till|business|account|issue
+1|en|NONE|please send eight hundred shillings to Mercy|SEND_MONEY|800|name:Mercy|-|-|-|-
+2|en|NONE|I want to send 1200 to Kipchoge|SEND_MONEY|1200|name:Kipchoge|-|-|-|-
+3|en|NONE|could you transfer six thousand bob to Wafula|SEND_MONEY|6000|name:Wafula|-|-|-|-
+4|en|NONE|send three thousand two hundred to 0798 765 432|SEND_MONEY|3200|phone:+254798765432|-|-|-|-
+5|en|NONE|send ninety nine shillings to Njeri|SEND_MONEY|99|name:Njeri|-|-|-|-
+6|en|NONE|send to 0711 111 111 four hundred bob|SEND_MONEY|400|phone:+254711111111|-|-|-|-
+7|en|NONE|pay 650 at till 300400|BUY_GOODS|650|-|300400|-|-|-
+8|en|NONE|lipa na mpesa till 112233 one hundred|BUY_GOODS|100|-|112233|-|-|-
+9|en|NONE|pay electricity paybill 888880 account 54321 for 1500|PAYBILL|1500|-|-|888880|54321|-
+10|en|NONE|pay water bill business number 123123 account W99 two thousand|PAYBILL|2000|-|-|123123|W99|-
+11|en|NONE|get me airtime worth 30 bob|AIRTIME|30|-|-|-|-|-
+12|en|NONE|buy 100 airtime for 0733 000 000|AIRTIME|100|phone:+254733000000|-|-|-|-
+13|en|NONE|how much money do I have in mpesa balance|BALANCE|-|-|-|-|-|-
+14|en|NONE|stop everything|CANCEL|-|-|-|-|-|-
+15|en|NONE|no wait, make it seven hundred|CORRECT|700|-|-|-|-|-
+16|en|NONE|I meant Brian Otieno|CORRECT|-|name:Brian Otieno|-|-|-|-
+17|en|NONE|send four hundred or so to Mike|SEND_MONEY|400|name:Mike|-|-|-|-
+18|en|NONE|send 300 to 0712 345|SEND_MONEY|300|-|-|-|-|INVALID_PHONE
+19|en|NONE|send 1000 and 2000 to Linda|SEND_MONEY|-|name:Linda|-|-|-|AMBIGUOUS_AMOUNT
+20|en|AMOUNT|eleven hundred|UNKNOWN|1100|-|-|-|-|-
+21|en|RECIPIENT|Mary Atieno|UNKNOWN|-|name:Mary Atieno|-|-|-|-
+22|en|CONFIRMATION|yes please|CONFIRM_REVIEW|-|-|-|-|-|-
+23|sw|NONE|naomba utume mia nane kwa Mercy|SEND_MONEY|800|name:Mercy|-|-|-|-
+24|sw|NONE|tuma elfu sita kwa Wafula|SEND_MONEY|6000|name:Wafula|-|-|-|-
+25|sw|NONE|tuma elfu tatu mia mbili kwa 0798765432|SEND_MONEY|3200|phone:+254798765432|-|-|-|-
+26|sw|NONE|tuma tisini na tisa kwa Njeri|SEND_MONEY|99|name:Njeri|-|-|-|-
+27|sw|NONE|lipa mia sita hamsini kwa till 300400|BUY_GOODS|650|-|300400|-|-|-
+28|sw|NONE|lipa bili ya stima paybill 888880 akaunti 54321 elfu moja mia tano|PAYBILL|1500|-|-|888880|54321|-
+29|sw|NONE|nunua airtime ya thelathini|AIRTIME|30|-|-|-|-|-
+30|sw|NONE|niongezee salio la simu ya mia moja|AIRTIME|100|-|-|-|-|-
+31|sw|NONE|nataka kujua salio langu|BALANCE|-|-|-|-|-|-
+32|sw|NONE|acha yote|CANCEL|-|-|-|-|-|-
+33|sw|NONE|hapana ngoja, iwe mia saba|CORRECT|700|-|-|-|-|-
+34|sw|NONE|nilimaanisha Brian Otieno|CORRECT|-|name:Brian Otieno|-|-|-|-
+35|sw|NONE|tuma elfu moja na elfu mbili kwa Linda|SEND_MONEY|-|name:Linda|-|-|-|AMBIGUOUS_AMOUNT
+36|sw|AMOUNT|elfu moja mia moja|UNKNOWN|1100|-|-|-|-|-
+37|sw|CONFIRMATION|ndio tafadhali|CONFIRM_REVIEW|-|-|-|-|-|-
+38|mixed|NONE|send elfu sita to Wafula|SEND_MONEY|6000|name:Wafula|-|-|-|-
+39|mixed|NONE|tuma 1200 to Kipchoge|SEND_MONEY|1200|name:Kipchoge|-|-|-|-
+40|mixed|NONE|lipa 650 at till 300400|BUY_GOODS|650|-|300400|-|-|-
+41|mixed|NONE|nunua airtime 30 bob|AIRTIME|30|-|-|-|-|-
+42|mixed|NONE|hapana, make it mia saba|CORRECT|700|-|-|-|-|-
+43|mixed|NONE|cancel, usitume|CANCEL|-|-|-|-|-|-
+44|secret|NONE|my password is 9999|UNKNOWN|-|-|-|-|-|SECRET_MENTIONED
+45|mixed|NONE|tuma mia tano kwa Brian na mia tatu kwa Jane|SEND_MONEY|-|name:Brian|-|-|-|AMBIGUOUS_AMOUNT

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wake_channel">Wake word listening</string>
+    <string name="wake_channel_desc">Shown while Voxentra listens for "Hello Voxentra". Audio is processed by your speech service and never stored by Voxentra.</string>
+    <string name="wake_notif_title">Voxentra is listening for \"Hello Voxentra\"</string>
+    <string name="wake_notif_text">Microphone in use. Stops automatically. Tap Stop to end now.</string>
+    <string name="wake_notif_paused">Paused during payment authorization</string>
+    <string name="wake_stop">Stop</string>
+    <string name="wake_heard_title">Voxentra heard you</string>
+    <string name="wake_heard_text">Tap to continue your request</string>
+</resources>
