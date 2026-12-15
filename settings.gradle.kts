@@ -24,5 +24,8 @@ rootProject.name = "Voxentra"
 include(":app")
 include(":core:model")
 include(":core:interaction")
+include(":core:security")
+include(":core:storage")
+include(":core:ui")
 include(":feature:diagnostics")
 include(":provider:mock")

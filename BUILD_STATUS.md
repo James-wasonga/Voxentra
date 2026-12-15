@@ -5,8 +5,8 @@
 > co-author or attribution lines (owner's instruction).
 
 ## Current state
-- **Phase:** 1 of 8, feasibility (`feat/01-feasibility`)
-- **Branch:** `feat/01-feasibility` (from `main` @ `9512ba3`)
+- **Phase:** 3 of 8, voice intelligence (phases 1–2 merged into `main`)
+- **Branch:** `feat/03-voice-intelligence`
 - **Latest commit:** see `git log -1`
 - **Exact next action:** see the bottom of this file
 
@@ -30,9 +30,9 @@ $env:JAVA_HOME="F:\AndroidDev\jdk21"; $env:ANDROID_HOME="F:\AndroidDev\sdk"; $en
 ## Phases
 | # | Branch | Status |
 |---|---|---|
-| 1 | feat/01-feasibility | in progress |
-| 2 | feat/02-foundation | pending |
-| 3 | feat/03-voice-intelligence | pending |
+| 1 | feat/01-feasibility | ✅ merged |
+| 2 | feat/02-foundation | ✅ merged |
+| 3 | feat/03-voice-intelligence | in progress |
 | 4 | feat/04-interaction-engine | pending |
 | 5 | feat/05-mpesa-adapter | pending |
 | 6 | feat/06-security-accessibility | pending |
@@ -48,6 +48,16 @@ $env:JAVA_HOME="F:\AndroidDev\jdk21"; $env:ANDROID_HOME="F:\AndroidDev\sdk"; $en
   - `:core:interaction` (package-scoped accessibility service that probes capability booleans only)
   - `:feature:diagnostics` (device probes, plus speech, TTS, biometric and launch tests)
   - `:provider:mock` (simulator state machine and UI, labelled SIMULATOR, no PIN field)
+
+- Phase 2 foundation:
+  - `core:model` domain types: Money in minor units, PhoneNumber in E.164 with masking, intents, slots, drafts, session states and settings.
+  - `core:security` `TransactionSession` state machine covering draft versioning, expiry, one-time review tokens, replay, debounce, mutex, duplicate window, optional device-auth binding, and the rule that only an authoritative outcome counts as verified. Also `Redactor`.
+  - `core:storage`:
+    - DataStore settings
+    - Room tables `history` (masked, opt-in, 90-day retention), `templates` (Keystore AES-GCM encrypted) and `capability_records`
+    - `LocalDataEraser`
+  - `core:ui`: theme, `MicButton`, and `ModeBanner` (amber is reserved for simulation).
+  - Hilt in `:app` (`VoxentraApp`, `AppModule`).
 
 ## Pending functionality
 Phases 2–8 per spec: Hilt, Room, DataStore, the language engine and corpus, the voice pipeline, the session state machine, adapters, security, the full UX, tests, docs and release.
@@ -73,6 +83,10 @@ Phase 1 (2026-12-14, JVM unit tests run by Gradle on the PC. No device or emulat
 - 13 tests, 0 failures: core:model 3, core:interaction 3, provider:mock 7
 - `app/build/outputs/apk/debug/app-debug.apk` built (21 MB, unminified debug)
 - Physical device tests: **NOT RUN**, because no device is connected.
+
+Phase 2 (2026-12-15, JVM unit tests):
+- `gradle assembleDebug testDebugUnitTest :core:model:test :core:security:test`: **BUILD SUCCESSFUL**
+- 34 tests, 0 failures. New: core:security 20 (state machine and redaction), core:storage 1 (masking).
 
 ## Physical device testing requirements
 No device is connected yet. Steps are in `docs/DEVICE_TESTING.md`.
