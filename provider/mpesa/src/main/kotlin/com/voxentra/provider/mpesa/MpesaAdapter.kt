@@ -24,11 +24,41 @@ import kotlinx.coroutines.flow.stateIn
 /** Which M-PESA consumer interface the user uses. */
 enum class MpesaInterface(val id: String) { APP("mpesa-app"), SIM_TOOLKIT("mpesa-stk") }
 
+/** Facts used to decide whether an installed package is the genuine provider (anti-spoofing). */
+data class PackageTrust(
+    val installer: String?,
+    val debuggable: Boolean,
+    /** SHA-256 of the signing certificate(s), hex, comma-separated if several. */
+    val signingSha256: String?,
+)
+
 /** Platform operations the adapter needs; implemented with PackageManager in the app (testable fake here). */
 interface PackageOps {
     fun isInstalled(pkg: String): Boolean
     fun hasLauncher(pkg: String): Boolean
     fun launch(pkg: String): AdapterResult
+    fun trust(pkg: String): PackageTrust?
+}
+
+/**
+ * Package validation policy. No provider certificate digest is published to us, so none is
+ * hard-coded; instead the owner may pin the digest seen during device verification (TOFU).
+ */
+object PackageValidator {
+    val TRUSTED_INSTALLERS = setOf("com.android.vending", "com.huawei.appmarket", "com.sec.android.app.samsungapps")
+
+    enum class Verdict { TRUSTED_PINNED, TRUSTED_STORE, SYSTEM_COMPONENT, UNTRUSTED_DEBUGGABLE, UNTRUSTED_PIN_MISMATCH, UNTRUSTED_SOURCE, UNKNOWN }
+
+    fun evaluate(t: PackageTrust?, pinnedSha256: String?, isSystemPackage: Boolean): Verdict = when {
+        t == null -> Verdict.UNKNOWN
+        t.debuggable -> Verdict.UNTRUSTED_DEBUGGABLE
+        pinnedSha256 != null && t.signingSha256 != null -> if (t.signingSha256.equals(pinnedSha256, true)) Verdict.TRUSTED_PINNED else Verdict.UNTRUSTED_PIN_MISMATCH
+        isSystemPackage -> Verdict.SYSTEM_COMPONENT
+        t.installer in TRUSTED_INSTALLERS -> Verdict.TRUSTED_STORE
+        else -> Verdict.UNTRUSTED_SOURCE
+    }
+
+    fun allowsLaunch(v: Verdict) = v in setOf(Verdict.TRUSTED_PINNED, Verdict.TRUSTED_STORE, Verdict.SYSTEM_COMPONENT)
 }
 
 /**
@@ -46,6 +76,8 @@ class MpesaAdapter(
     private val ops: PackageOps,
     externalSignal: StateFlow<ExternalWindowSignal>,
     scope: CoroutineScope,
+    /** Owner-pinned signing digest from device verification, if any. */
+    private val pinnedSha256: () -> String? = { null },
     private val candidates: List<String> = when (variant) {
         MpesaInterface.APP -> APP_PACKAGES
         MpesaInterface.SIM_TOOLKIT -> STK_PACKAGES
@@ -66,7 +98,7 @@ class MpesaAdapter(
             ),
         )
         val pkg = installedPackage
-        if (pkg != null && ops.hasLauncher(pkg)) {
+        if (pkg != null && ops.hasLauncher(pkg) && PackageValidator.allowsLaunch(verdict(pkg))) {
             grants[CapabilityLevel.SUPPORTED_LAUNCH] = CapabilityEvidence(
                 EvidenceSource.PLATFORM_DOCUMENTATION,
                 "PackageManager#getLaunchIntentForPackage($pkg) — https://developer.android.com/training/package-visibility",
@@ -75,6 +107,10 @@ class MpesaAdapter(
         }
         return ProviderCapabilities(id, grants)
     }
+
+    /** STK is a platform component (system app, no store installer); the M-PESA app must come from a trusted store or match the pin. */
+    fun verdict(pkg: String): PackageValidator.Verdict =
+        PackageValidator.evaluate(ops.trust(pkg), pinnedSha256(), isSystemPackage = variant == MpesaInterface.SIM_TOOLKIT && ops.trust(pkg)?.installer == null)
 
     override val screen: StateFlow<ScreenContext> = externalSignal.map { sig ->
         val inFront = sig.packageName != null && sig.packageName in packageNames
@@ -94,6 +130,7 @@ class MpesaAdapter(
 
     override suspend fun launch(): AdapterResult {
         val pkg = installedPackage ?: return AdapterResult.Failed(FailureReason.NOT_INSTALLED)
+        if (!PackageValidator.allowsLaunch(verdict(pkg))) return AdapterResult.Failed(FailureReason.WRONG_PACKAGE)
         if (!capabilities().allows(CapabilityLevel.SUPPORTED_LAUNCH)) {
             return AdapterResult.NotPermitted(CapabilityLevel.SUPPORTED_LAUNCH, guidance(GuidanceTopic.INSTALL_PROVIDER, null))
         }

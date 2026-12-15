@@ -157,10 +157,18 @@ class InteractionControllerTest {
         assertEquals(ProviderScreen.AIRTIME_FORM, a.ctx.value.screen)
     }
 
+    @Test fun `preparation is allowed in PREPARING after a verified review`() = runTest {
+        val (s, d) = sessionWithDraft()
+        s.beginHandoff(s.openReview()!!)
+        val a = FakeAdapter(all, start = ProviderScreen.SEND_MONEY_FORM)
+        assertEquals(ActionOutcome.Executed, InteractionController(s).execute(PlannedAction.PrepareFields(d.id, d.version), a, consent))
+    }
+
     @Test fun `nothing can be prepared after handoff`() = runTest {
         val (s, d) = sessionWithDraft()
         val t = s.openReview()!!
         s.beginHandoff(t)
+        s.onHandoffLaunched()
         val a = FakeAdapter(all, start = ProviderScreen.SEND_MONEY_FORM)
         val r = InteractionController(s).execute(PlannedAction.PrepareFields(d.id, d.version), a, consent)
         assertEquals(ActionOutcome.Refused(FailureReason.STALE_DRAFT), r)

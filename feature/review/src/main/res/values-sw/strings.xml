@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rv_title">Kagua kabla ya kuendelea</string>
+    <string name="rv_back">Rudi</string>
+    <string name="rv_type">Aina ya malipo</string>
+    <string name="rv_amount">Kiasi</string>
+    <string name="rv_to">Kwa</string>
+    <string name="rv_till">Till namba</string>
+    <string name="rv_business">Namba ya biashara</string>
+    <string name="rv_account">Namba ya akaunti</string>
+    <string name="rv_provider">Mtoa huduma</string>
+    <string name="rv_provider_sim">Kiigaji cha Voxentra (si pesa halisi)</string>
+    <string name="rv_provider_live">M-PESA (pesa halisi)</string>
+    <string name="rv_contact_note">Jina limetoka kwa anwani za simu yako. M-PESA itaonyesha jina lililosajiliwa. Hakikisha yanalingana.</string>
+    <string name="rv_pin_notice">Voxentra haitawahi kukuuliza PIN yako ya M-PESA. Unaiweka ndani ya M-PESA pekee, na unathibitisha malipo huko wewe mwenyewe.</string>
+    <string name="rv_live_notice">Voxentra itafungua M-PESA na kukuongoza. Haiwezi kujaza wala kuthibitisha chochote huko.</string>
+    <string name="rv_sim_notice">Kiigaji kitajazwa kwa ajili yako. Bado unabonyeza kila uthibitisho wewe mwenyewe.</string>
+    <string name="rv_read_aloud">Soma maelezo kwa sauti</string>
+    <string name="rv_unlock">Fungua kwa kufuli ya simu</string>
+    <string name="rv_unlock_note">Hii inathibitisha tu kwa Voxentra kuwa ni wewe. Si PIN yako ya M-PESA na haiidhinishi malipo.</string>
+    <string name="rv_unlocked">Imefunguliwa kwa malipo haya</string>
+    <string name="rv_unlock_title">Thibitisha ni wewe</string>
+    <string name="rv_unlock_subtitle">Kufuli ya simu kwa Voxentra. Hii si PIN yako ya M-PESA.</string>
+    <string name="rv_no_lock">Hakuna kufuli ya skrini. Weka moja kwenye mipangilio ya Android, au zima \"Hitaji kufungua simu\" kwenye mipangilio ya Voxentra.</string>
+    <string name="rv_continue_sim">Endelea kwenye kiigaji</string>
+    <string name="rv_continue_live">Fungua M-PESA</string>
+    <string name="rv_edit">Badilisha maelezo</string>
+    <string name="rv_cancel">Ghairi</string>
+    <string name="rv_dup_title">Huenda ni marudio</string>
+    <string name="rv_dup_body">Ulianzisha malipo haya haya dakika chache zilizopita. Angalia jumbe zako za M-PESA kwanza. Uendelee hata hivyo?</string>
+    <string name="rv_dup_yes">Ndiyo, endelea</string>
+    <string name="rv_dup_no">Hapana</string>
+    <string name="rv_expired">Ukaguzi huu umeisha muda au maelezo yamebadilika. Tafadhali kagua tena.</string>
+    <string name="rv_auth_required">Fungua kwa kufuli ya simu kwanza.</string>
+    <string name="rv_refused">Imeshindwa kuendelea (%1$s). Hakuna kilichotumwa.</string>
+    <string name="rv_expires">Halali kwa sekunde %1$d</string>
+</resources>

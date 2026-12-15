@@ -49,7 +49,11 @@ class InteractionController(
         }
     }
 
-    private fun preHandoff(): Boolean = session.state.value.isPreHandoff || session.state.value.isTerminal
+    /**
+     * Navigation/preparation are allowed before handoff and during PREPARING (the user-tapped,
+     * token-verified step after review). Never after the provider has taken over (HANDOFF onwards).
+     */
+    private fun preHandoff(): Boolean = session.state.value.let { it.isPreHandoff || it.isTerminal || it == SessionState.PREPARING }
 
     private suspend fun launch(adapter: ProviderAdapter): ActionOutcome {
         if (session.state.value == SessionState.AWAITING_PROVIDER) return ActionOutcome.Refused(FailureReason.SENSITIVE_SCREEN)

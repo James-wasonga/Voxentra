@@ -5,8 +5,8 @@
 > co-author or attribution lines (owner's instruction).
 
 ## Current state
-- **Phase:** 6 of 8, security and accessibility (phases 1–5 merged into `main`)
-- **Branch:** `feat/06-security-accessibility`
+- **Phase:** 7 of 8, product experience (phases 1–6 merged into `main`)
+- **Branch:** `feat/07-product-experience`
 - **Latest commit:** see `git log -1`
 - **Exact next action:** see the bottom of this file
 
@@ -35,8 +35,8 @@ $env:JAVA_HOME="F:\AndroidDev\jdk21"; $env:ANDROID_HOME="F:\AndroidDev\sdk"; $en
 | 3 | feat/03-voice-intelligence | ✅ merged |
 | 4 | feat/04-interaction-engine | ✅ merged |
 | 5 | feat/05-mpesa-adapter | ✅ merged |
-| 6 | feat/06-security-accessibility | in progress |
-| 7 | feat/07-product-experience | pending |
+| 6 | feat/06-security-accessibility | ✅ merged |
+| 7 | feat/07-product-experience | in progress |
 | 8 | feat/08-testing-release | pending |
 
 ## Completed functionality
@@ -83,8 +83,19 @@ $env:JAVA_HOME="F:\AndroidDev\jdk21"; $env:ANDROID_HOME="F:\AndroidDev\sdk"; $en
   - `provider:mock` `MockProviderAdapter`: all capabilities with SIMULATION evidence. It drives the in-process simulator, the authorization screen maps to SENSITIVE, and it never submits.
   - `provider:mpesa` `MpesaAdapter` (APP and SIM_TOOLKIT variants): guided handoff, plus launch when installed. Navigation and preparation are hard-denied. Bilingual masked guidance steps. `AndroidPackageOps`.
 
+- Phase 6 security, accessibility and runtime (see `docs/SECURITY.md`, `docs/PRIVACY.md`):
+  - `PackageValidator`: provider-app anti-spoofing (trusted installer, system STK, or owner-pinned signing SHA-256; debuggable apps rejected).
+  - `DeviceAuthenticator`: BiometricPrompt bound to the review token, always labelled "not your M-PESA PIN".
+  - `SecureWindow`: FLAG_SECURE, hidden overlays and touch filtering on review.
+  - `feature:review`: masked review, read-aloud without full numbers, token countdown, duplicate acknowledgement, a single handoff button.
+  - `AssistantCoordinator`: voice/text → parser → planner → session → controller → TTS. Mic pause and observation-gate close during authorization. Screen-off discards the draft. A mode switch cancels the draft.
+  - `feature:settings`: settings, onboarding (mic and notification permissions), prominent accessibility disclosure with consent and withdrawal, history, erase-all.
+  - Opt-in on-device `AndroidContactDirectory` with deterministic name matching. The app shell uses Navigation Compose. `ForegroundTracker` is installed.
+  - Deviation: product screens (home, conversation, settings, history) were built in phase 6 because the review/handoff security flow depends on the coordinator. Phase 7 covers polish and the end-to-end simulator flow.
+
 ## Pending functionality
-Phases 2–8 per spec: Hilt, Room, DataStore, the language engine and corpus, the voice pipeline, the session state machine, adapters, security, the full UX, tests, docs and release.
+- Phase 7: Robolectric/Compose UI tests for the coordinator and review flow; a templates (saved payees) UI; an owner pin UI for the provider signing cert; large-font and TalkBack audit on a device.
+- Phase 8: README, ARCHITECTURE, TEST_REPORT, release instructions, final APK.
 
 ## Architectural decisions
 1. Toolchain on F: (C: is low on space). Versions are pinned in `gradle/libs.versions.toml`.
@@ -92,6 +103,8 @@ Phases 2–8 per spec: Hilt, Room, DataStore, the language engine and corpus, th
 3. Live M-PESA and STK UI automation is **BLOCKED**: there is no provider permission or documentation. Voxentra uses launch plus guided handoff. The simulator demonstrates assisted navigation and field preparation.
 4. The accessibility service is `isAccessibilityTool=false`, package-scoped, deterministic and user-initiated only (Play policy). It gets its own prominent disclosure.
 5. Wake word runs as an opt-in, visible, time-limited session that matches phrases from the platform recognizer. It is not always-on.
+7. `ObservationGate` stays closed throughout the product flow. Only the user-initiated diagnostics probe opens it, so live M-PESA screens are never observed during payments.
+8. Live results are never verified: the user reports what M-PESA showed, recorded as `UNKNOWN_RESULT` and labelled 'not verified'.
 6. The simulator runs as a separate task (`taskAffinity`). Final submit and authorize exist only as user button handlers and are never exposed to the adapter.
 
 ## Commands executed (key)
@@ -117,6 +130,7 @@ Phase 3 (2026-12-15, JVM unit tests): **BUILD SUCCESSFUL**, 67 tests, 0 failures
 - **Held-out, first run before any fixes (45 rows): intent 95.6%, all-slot 93.3%, fully correct 88.9%, rejection recall 80% (4/5).** After fixing 4 generalisable gaps it is 45/45, but that later figure is in-sample.
 - Phase 4: core:interaction 16 tests (13 controller safety scenarios), 0 failures.
 - Phase 5: provider:mock 11 tests (4 integration through controller → adapter → simulator), provider:mpesa 5 tests, 0 failures.
+- Phase 6 (2026-12-15): `gradle assembleDebug testDebugUnitTest test` **BUILD SUCCESSFUL**. **94 tests, 0 failures** (interaction 17, language 30 test methods incl. corpus, model 3, security 20, storage 3, voice 3, review 1, mock 11, mpesa 6). APK 23.6 MB.
 - These are typed-text results. Accuracy on real speech-recogniser output is **not yet measured** and needs the device.
 
 ## Physical device testing requirements
@@ -131,4 +145,4 @@ No device is connected yet. Steps are in `docs/DEVICE_TESTING.md`.
 See `docs/PROVIDER_CAPABILITIES.md` §4.
 
 ## Exact next action
-Get the first build green, commit phase 1, merge into `main`, then start `feat/02-foundation`.
+Phase 7: add Robolectric tests for the review and handoff flow, then polish the end-to-end simulator demo. Then phase 8: docs and the release APK. The owner should connect a phone (`docs/DEVICE_TESTING.md`) for device verification.

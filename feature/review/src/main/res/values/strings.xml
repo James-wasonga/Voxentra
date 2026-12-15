@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rv_title">Review before continuing</string>
+    <string name="rv_back">Back</string>
+    <string name="rv_type">Payment type</string>
+    <string name="rv_amount">Amount</string>
+    <string name="rv_to">To</string>
+    <string name="rv_till">Till number</string>
+    <string name="rv_business">Business number</string>
+    <string name="rv_account">Account number</string>
+    <string name="rv_provider">Provider</string>
+    <string name="rv_provider_sim">Voxentra Simulator (no real money)</string>
+    <string name="rv_provider_live">M-PESA (real money)</string>
+    <string name="rv_contact_note">Name is from your phone contacts. M-PESA will show the registered name. Check that it matches.</string>
+    <string name="rv_pin_notice">Voxentra never asks for your M-PESA PIN. You enter it only inside M-PESA, and you confirm the payment there yourself.</string>
+    <string name="rv_live_notice">Voxentra will open M-PESA and guide you. It cannot fill in or confirm anything there.</string>
+    <string name="rv_sim_notice">The simulator will be filled in for you. You still tap every confirmation yourself.</string>
+    <string name="rv_read_aloud">Read details aloud</string>
+    <string name="rv_unlock">Unlock with your phone lock</string>
+    <string name="rv_unlock_note">This only proves it\'s you to Voxentra. It is not your M-PESA PIN and does not approve the payment.</string>
+    <string name="rv_unlocked">Unlocked for this payment</string>
+    <string name="rv_unlock_title">Confirm it\'s you</string>
+    <string name="rv_unlock_subtitle">Phone lock for Voxentra. This is not your M-PESA PIN.</string>
+    <string name="rv_no_lock">No screen lock is set up. Set one in Android settings, or turn off \"Require phone unlock\" in Voxentra settings.</string>
+    <string name="rv_continue_sim">Continue in simulator</string>
+    <string name="rv_continue_live">Open M-PESA</string>
+    <string name="rv_edit">Change details</string>
+    <string name="rv_cancel">Cancel</string>
+    <string name="rv_dup_title">Possible duplicate</string>
+    <string name="rv_dup_body">You started the same payment a few minutes ago. Check your M-PESA messages first. Continue anyway?</string>
+    <string name="rv_dup_yes">Yes, continue</string>
+    <string name="rv_dup_no">No</string>
+    <string name="rv_expired">This review expired or the details changed. Please check again.</string>
+    <string name="rv_auth_required">Unlock with your phone lock first.</string>
+    <string name="rv_refused">Couldn\'t continue (%1$s). Nothing was sent.</string>
+    <string name="rv_expires">Valid for %1$d s</string>
+</resources>
