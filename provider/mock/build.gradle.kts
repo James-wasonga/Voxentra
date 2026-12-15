@@ -31,4 +31,5 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(project(":core:security"))
+    testImplementation(project(":core:language"))
 }
