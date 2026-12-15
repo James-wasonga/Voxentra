@@ -2,6 +2,7 @@ package com.voxentra.feature.assistant
 
 import android.Manifest
 import android.content.pm.PackageManager
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -23,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DeleteSweep
@@ -65,9 +67,11 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.voxentra.core.model.DraftField
 import com.voxentra.core.model.LanguagePreference
+import com.voxentra.core.model.OperatingMode
 import com.voxentra.core.model.PaymentType
 import com.voxentra.core.model.ResolvedRecipient
 import com.voxentra.core.model.TransactionDraft
@@ -81,6 +85,7 @@ fun AssistantScreen(
     onOpenReview: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenHistory: () -> Unit,
+    onOpenAccessibility: () -> Unit = onOpenSettings,
     vm: AssistantViewModel = hiltViewModel(),
 ) {
     val ui by vm.ui.collectAsStateWithLifecycle()
@@ -98,12 +103,22 @@ fun AssistantScreen(
     }
 
     LaunchedEffect(ui.reviewRequested) { if (ui.reviewRequested) onOpenReview() }
-    LaunchedEffect(settings.wakeWordEnabled) { vm.startWakeIfEnabled(context) }
+    // Something in progress (a request, a result, a question): Back starts over instead of leaving.
+    val busy = ui.draft != null || ui.result != ResultKind.NONE || ui.expecting != com.voxentra.core.language.Expectation.NONE
+    BackHandler(enabled = busy) { vm.startOver() }
+    // Wake phrase: (re)start every time Voxentra comes to the front while it is enabled.
+    LifecycleResumeEffect(settings.wakeWordEnabled, settings.language) {
+        vm.startWakeIfEnabled(context)
+        onPauseOrDispose { }
+    }
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.as_title), fontWeight = FontWeight.SemiBold) },
+                navigationIcon = {
+                    if (busy) IconButton(onClick = vm::startOver) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.as_start_over)) }
+                },
                 actions = {
                     val langLabel = stringResource(
                         when (settings.language) {
@@ -130,6 +145,7 @@ fun AssistantScreen(
                 stringResource(
                     when (vm.providerStatus()) {
                         ProviderStatus.SIMULATOR -> R.string.as_provider_sim
+                        ProviderStatus.LIVE_ASSISTED -> R.string.as_provider_live_assist
                         ProviderStatus.LIVE_LAUNCH_AND_GUIDE -> R.string.as_provider_live_launch
                         ProviderStatus.LIVE_GUIDE_ONLY -> R.string.as_provider_live_guide
                     },
@@ -137,6 +153,12 @@ fun AssistantScreen(
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
             )
+            if (vm.assistNeedsAccessibility()) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.as_assist_off), Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary)
+                    TextButton(onClick = onOpenAccessibility) { Text(stringResource(R.string.as_assist_turn_on)) }
+                }
+            }
             if (wakeRunning) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.Hearing, contentDescription = null, tint = MaterialTheme.colorScheme.secondary)
@@ -149,7 +171,7 @@ fun AssistantScreen(
 
             ResultCard(ui.result, vm::reportLive, vm::finishResult)
             ui.draft?.takeIf { ui.result == ResultKind.NONE && ui.session.isPreHandoff }?.let { d ->
-                DraftCard(d, onReview = onOpenReview, onCancel = vm::cancel)
+                DraftCard(d, live = settings.operatingMode == OperatingMode.LIVE_HANDOFF, onSend = vm::proceed, onDetails = onOpenReview, onCancel = vm::cancel)
             }
 
             if (micDenied) {
@@ -297,7 +319,7 @@ fun targetLabel(d: TransactionDraft): String = when (d.type) {
 }
 
 @Composable
-private fun DraftCard(d: TransactionDraft, onReview: () -> Unit, onCancel: () -> Unit) {
+private fun DraftCard(d: TransactionDraft, live: Boolean, onSend: () -> Unit, onDetails: () -> Unit, onCancel: () -> Unit) {
     Card(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(stringResource(R.string.as_draft_title), style = MaterialTheme.typography.labelLarge, modifier = Modifier.semantics { heading() })
@@ -307,7 +329,10 @@ private fun DraftCard(d: TransactionDraft, onReview: () -> Unit, onCancel: () ->
                 Text(stringResource(R.string.as_missing, d.missing.map { fieldName(it) }.joinToString(", ")), style = MaterialTheme.typography.bodyMedium)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
-                Button(onClick = onReview, enabled = d.isComplete, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.as_review)) }
+                Button(onClick = onSend, enabled = d.isComplete, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(if (live) R.string.as_send_live else R.string.as_send_sim))
+                }
+                TextButton(onClick = onDetails, enabled = d.isComplete, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.as_review)) }
                 OutlinedButton(onClick = onCancel, modifier = Modifier.heightIn(min = 48.dp)) {
                     Icon(Icons.Filled.Close, contentDescription = null); Text(" " + stringResource(R.string.as_cancel))
                 }

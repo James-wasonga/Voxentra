@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Voxentra</string>
+    <string name="app_name" translatable="false">Voxentra</string>
+    <string name="back">Back</string>
+    <string name="diagnostics_title">Diagnostics</string>
 </resources>

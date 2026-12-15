@@ -123,7 +123,7 @@ Source: https://developer.android.com/google/play/requirements/target-sdk
 | Documented consumer-app deep link, intent or SDK for starting payments | **None found** | https://developer.safaricom.co.ke/ (Daraja 3.0) describes business APIs only. No consumer-app intent or deep link is documented anywhere we could read. **Voxentra will not invent one.** |
 | Daraja relevance | Out of scope (spec §5) | Daraja connects merchants and businesses to M-PESA. It does not operate a person's own wallet UI. |
 | Safaricom M-PESA customer terms on third-party assistance or automation | **BLOCKED** | safaricom.co.ke returned HTTP 403 to automated fetches (`/personal/m-pesa`, `/terms-and-conditions`). The owner must review the current terms manually. |
-| Provider permission for assisted navigation or field preparation | **Not granted** | No written permission or official documentation exists |
+| Provider permission for assisted navigation or field preparation | **Not granted by Safaricom.** SIM Toolkit assistance is enabled on the **owner's explicit instruction** (2026-12-15, see §4.2) | No written permission or official documentation from Safaricom exists |
 | USSD `*334#` | **UNVERIFIED** from official pages (blocked). Voxentra does not dial USSD codes. | — |
 
 ---
@@ -134,12 +134,10 @@ Source: https://developer.android.com/google/play/requirements/target-sdk
 |---|---|---|---|---|---|
 | Voxentra Simulator (mock) | – | ✅ SIMULATION | ✅ SIMULATION | ✅ SIMULATION | ✅ SIMULATION |
 | M-PESA app (package TBC) | – | ✅ (spoken and on-screen steps need no provider permission) | ⏳ Granted at runtime **only if** the package is installed and has a launcher intent (platform doc §2.6). Device verification pending. | ❌ **Blocked**: no provider permission | ❌ **Blocked**: no provider permission |
-| SIM Toolkit (STK) | – | ✅ | ⏳ As above. STK may not expose a launcher activity on every OEM. | ❌ Blocked | ❌ Blocked |
+| SIM Toolkit (STK) | – | ✅ | ✅ `com.android.stk` (system app, launcher `StkMain`) verified on device | ✅ **OWNER_AUTHORIZATION**, only while the user has accepted the disclosure and enabled the service | ✅ same; non-secret fields only, stops at PIN |
 
-**Live UI automation of M-PESA and the SIM Toolkit is therefore marked BLOCKED.** Voxentra
-offers launch (where available) plus guided handoff: it speaks and shows each manual step, and
-the user enters the details and the PIN in the provider app. The simulator demonstrates the
-full assisted experience safely.
+**The M-PESA app** stays launch + guided handoff: its screens could not be inspected (the app hung on
+the test phone) and no labels are verified. **The SIM Toolkit** is assisted: see §4.2.
 
 Accessibility probing (capability booleans only, with the owner's consent) may show that
 M-PESA screens are visible to accessibility. That is recorded as a technical observation. It
@@ -152,7 +150,34 @@ does **not** change the grants above.
 |---|---|---|
 | Simulator | `provider/mock/.../MockProviderAdapter.kt` | Static: all levels with `EvidenceSource.SIMULATION` |
 | M-PESA app | `provider/mpesa/.../MpesaAdapter.kt` (`MpesaInterface.APP`) | Runtime: GUIDED_HANDOFF always. SUPPORTED_LAUNCH only if the package is installed and `getLaunchIntentForPackage` is non-null. Navigation and preparation are **never** granted. `navigate()` and `prepare()` return `NotPermitted` with guidance. |
-| SIM Toolkit | same (`MpesaInterface.SIM_TOOLKIT`) | Same as the M-PESA app |
+| SIM Toolkit | same (`MpesaInterface.SIM_TOOLKIT`) + `StkAgent.kt` | Launch as above. Navigation and field preparation are granted only when `canAssist()`: STK installed and trusted, accessibility service connected, disclosure accepted. |
+
+### 4.2 SIM Toolkit assistance (owner-authorised, 2026-12-15)
+
+The owner asked for Voxentra to work "on top of" M-PESA as an agent, without a provider
+integration. Safaricom has not granted or documented this. It is enabled for the SIM Toolkit
+only, on the owner's own instruction, with these limits (all enforced in code and unit-tested
+in `StkAgentTest`):
+
+- It starts only after the user says "yes" (or taps **Send with M-PESA**) to a complete, read-back draft.
+- Menu rows are clicked only if their label is on an allowlist (`StkLabels`): the SIM chooser entry
+  starting with "Safaricom", "M-PESA", "Send Money", "Enter phone no.", "Buy Airtime", "My Phone" /
+  "Other Phone", "Lipa na M-PESA", "Pay Bill", "Buy Goods and Services", "Enter business no.".
+- Only phone, till, business, account and amount prompts are filled, each once, with draft values,
+  and only after the value reads back exactly. OK is pressed only on a prompt Voxentra just filled.
+- A password field, a prompt or text mentioning PIN, any dialog, any unknown prompt, a re-prompt, two
+  Safaricom SIMs, another app in front, a changed draft or a 12 s timeout stops the agent. The user
+  continues by hand with spoken steps.
+- It never types into a PIN prompt and never presses the final confirmation. Reading stops (the
+  observation gate closes) the moment a password field appears.
+- Elements are found by label / view id from the live accessibility tree. If a list row does not accept
+  a click action, the fallback taps that row's own reported bounds (`dispatchGesture`). There are no
+  fixed coordinates, no root and no ADB input.
+
+Risk the owner accepts: Safaricom's customer terms could not be read (HTTP 403), and Google Play
+restricts non-accessibility-tool use of AccessibilityService (§2.1). A Play release needs the
+prominent disclosure (implemented) and may still be rejected. Safaricom can change STK labels at any
+time, in which case the agent stops safely and falls back to guidance.
 
 `InteractionController` checks `ProviderCapabilities.allows()` before every step. `AccessibilityActuator` checks it again before any accessibility action. Unit tests prove that a launch-only adapter never reaches `navigate` or `prepare` (`InteractionControllerTest`, `MpesaAdapterTest`).
 
@@ -171,4 +196,14 @@ Record each answer here with: device model, Android version, M-PESA app version 
 
 ## 6. Device verification results
 
-_None yet. No device has been connected._
+**JamboPhone JP1, Android 13 (API 33), dual SIM (Airtel slot 1, Safaricom slot 2), 2026-12-15**
+
+| Item | Result |
+|---|---|
+| M-PESA app package | `com.safaricom.mpesa.lifestyle` 5.3.1, installer `com.android.vending`, launcher `com.huawei.digitalpayment.consumer.basic.ui.activity.SplashActivity`. **VERIFIED** |
+| M-PESA app behaviour | Stayed on a white splash screen, also when opened from the home screen (owner: "Mpesa app is hanging in my phone"). Not caused by Voxentra. Voxentra now opens it with the same intent flags as the launcher. |
+| SIM Toolkit package | `com.android.stk` (system), launcher `.StkMain` → `StkLauncherActivity` (SIM chooser: "Airtel 1", "Safaricom 2"). **VERIFIED** |
+| STK menus (read with uiautomator, owner tapping) | M-PESA: Send Money, Withdraw Cash, Buy Airtime, Loans and Savings, Lipa na M-PESA, My Account. Send Money → Search SIM Contacts / Enter phone no. Lipa na M-PESA → Pay Bill, Buy Goods and Services, Pochi La Biashara. Pay Bill → Search SIM Contacts / Enter business no. Buy Airtime → My Phone / Other Phone. Input screens: `prompt` text, `in_text` EditText, `button_ok`, `button_cancel`. |
+| STK list rows | Not reported as clickable to accessibility; handled by the row-click / row-bounds fallback. |
+| **End-to-end live test (owner)** | Voice → read-back → "yes" → STK opened, SIM chosen, Send Money, number and amount filled, **stopped at the PIN prompt**. The owner pressed Cancel; no money moved. Result: **PASS** (owner-reported). |
+| Not yet verified | Amount and PIN prompt wording (assumed "Enter Amount" / "Enter PIN"); Pay Bill, Buy Goods and Airtime end-to-end; Kiswahili STK labels; other phones and SIMs. |

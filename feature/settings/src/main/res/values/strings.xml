@@ -11,17 +11,17 @@
     <string name="st_rate">Speech speed: %1$s×</string>
     <string name="st_sec_wake">Wake word</string>
     <string name="st_wake">Listen for \"Hello Voxentra\" / \"Mambo Voxentra\"</string>
-    <string name="st_wake_note">Works only while you have started a timed session from the app. A notification shows while listening. Audio is processed by your phone\'s speech service and is not stored by Voxentra.</string>
+    <string name="st_wake_note">Say "Hello Voxentra" while the app is open, and for a few minutes after you leave it. A notification shows while listening. Audio is processed by your phone\'s speech service and is not stored by Voxentra.</string>
     <string name="st_wake_sensitivity">Sensitivity</string>
     <string name="st_sens_strict">Strict</string>
     <string name="st_sens_normal">Normal</string>
     <string name="st_sens_lenient">Lenient</string>
-    <string name="st_wake_minutes">Session length: %1$d min</string>
+    <string name="st_wake_minutes">Keep listening after leaving the app: %1$d min</string>
     <string name="st_sec_mode">Payments</string>
     <string name="st_mode_sim">Simulation mode (recommended for trying Voxentra)</string>
-    <string name="st_mode_live">Live mode: open M-PESA and guide me</string>
+    <string name="st_mode_live">Live mode: real M-PESA</string>
     <string name="st_live_confirm_title">Switch to live mode?</string>
-    <string name="st_live_confirm_body">In live mode Voxentra opens the real M-PESA and talks you through the steps. You type the details and your PIN in M-PESA yourself, and real money moves only when you confirm there. Voxentra can\'t see or verify the result.</string>
+    <string name="st_live_confirm_body">In live mode Voxentra opens the real M-PESA. In SIM Toolkit (with its accessibility service on) it fills in the details you spoke; otherwise it reads you the steps. You always enter your PIN and confirm in M-PESA yourself, and real money moves only then. Voxentra can\'t see or verify the result.</string>
     <string name="st_live_confirm_yes">Use live mode</string>
     <string name="st_live_confirm_no">Stay in simulation</string>
     <string name="st_device_auth">Require phone unlock before continuing</string>
@@ -68,12 +68,12 @@
 
     <string name="ad_title">Accessibility service disclosure</string>
     <string name="ad_what">What it accesses</string>
-    <string name="ad_what_body">If you turn on the Voxentra accessibility service, it can read the type and layout of screens (for example, whether a PIN field is showing) in the M-PESA app, the SIM Toolkit and Voxentra only.</string>
+    <string name="ad_what_body">If you turn on the Voxentra accessibility service, it can read the menus, prompts and buttons of the SIM Toolkit, the M-PESA app and Voxentra only, and tap or fill them in.</string>
     <string name="ad_why">Why</string>
-    <string name="ad_why_body">To notice when M-PESA is asking for your PIN, so Voxentra can stop listening, and to check which screen is open while you use diagnostics. It never types your PIN, never confirms a payment, and does not act on its own.</string>
+    <string name="ad_why_body">After you say yes to a payment, Voxentra opens M-PESA in SIM Toolkit, picks the right menu (for example Send Money), and fills in the number, till, account and amount you spoke. It stops as soon as M-PESA asks for your PIN: you enter the PIN and confirm in M-PESA yourself. It never types your PIN, never confirms a payment and never acts unless you asked.</string>
     <string name="ad_data">Your data</string>
-    <string name="ad_data_body">Only counts and yes/no screen signals are used. No screen text, numbers or names are stored or sent anywhere. Nothing leaves your phone.</string>
-    <string name="ad_optional">This is optional. Voxentra works without it. You can withdraw at any time.</string>
+    <string name="ad_data_body">Screen text is read only while Voxentra is filling in your payment, and only in memory. Nothing is stored or sent anywhere, and nothing at all is read on PIN screens. Nothing leaves your phone.</string>
+    <string name="ad_optional">This is optional. Without it, Voxentra opens M-PESA and reads you the steps instead. You can withdraw at any time.</string>
     <string name="ad_accept">I agree</string>
     <string name="ad_decline">No thanks</string>
     <string name="ad_withdraw">Withdraw consent</string>
@@ -91,4 +91,8 @@
     <string name="hi_outcome_SIMULATED_APPROVED">Simulated approval</string>
     <string name="hi_outcome_SIMULATED_DECLINED">Simulated, not completed</string>
     <string name="hi_outcome_ERROR">Stopped</string>
+    <string name="st_live_iface">M-PESA interface</string>
+    <string name="st_live_iface_auto">Automatic (SIM Toolkit when Voxentra can fill it in)</string>
+    <string name="st_live_iface_stk">SIM Toolkit (Voxentra fills in the details)</string>
+    <string name="st_live_iface_app">M-PESA app (opens it and reads you the steps)</string>
 </resources>

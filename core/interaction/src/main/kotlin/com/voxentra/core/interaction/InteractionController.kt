@@ -43,7 +43,7 @@ class InteractionController(
         is PlannedAction.NavigateTo -> navigate(action.type, adapter, consent)
         is PlannedAction.PrepareFields -> prepare(action, adapter, consent)
         is PlannedAction.ShowGuidance -> ActionOutcome.Guided(adapter.guidance(action.topic, session.draft.value), null)
-        PlannedAction.OpenReview, PlannedAction.ShowHelp, PlannedAction.CancelSession -> {
+        PlannedAction.OpenReview, PlannedAction.Proceed, PlannedAction.ShowHelp, PlannedAction.CancelSession -> {
             if (action == PlannedAction.CancelSession) adapter.safeStop()
             ActionOutcome.HandledByUi
         }

@@ -57,8 +57,20 @@ $env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-21"   # adjust to your J
 2. Connect it by USB and accept the prompt, then run:
 ```powershell
 adb devices -l
-adb install -r app\build\outputs\apk\debug\app-debug.apk
+adb install -r app\build\outputs\apk\release\app-release.apk
 ```
+
+### Share it with friends (before Play Store)
+Send them the signed **release** APK (`app\build\outputs\apk\release\app-release.apk`, about 3 MB). Always
+sign with the same key (see `docs/RELEASE.md`), or updates won't install over the old version. Ways to
+share it: WhatsApp or Telegram as a file, a Google Drive link set to "anyone with the link", a GitHub
+Release on your repository, or Firebase App Distribution (free, tracks testers). On their phone:
+1. Open the APK and allow **Install unknown apps** for the app they opened it from (Chrome, Files, WhatsApp…).
+   Play Protect may warn about an unknown developer; choose **Install anyway**.
+2. Open Voxentra, finish onboarding and allow the microphone.
+3. For SIM Toolkit filling: Settings → Live mode → accessibility disclosure → **I agree**. On Android 13+,
+   first open **App info → ⋮ → Allow restricted settings**, then turn on **Voxentra provider assistant**
+   in Accessibility settings.
 
 ## Try the simulator demo
 1. Open Voxentra and go through the introduction. Allow the microphone.

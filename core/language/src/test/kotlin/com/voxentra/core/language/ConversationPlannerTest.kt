@@ -57,7 +57,8 @@ class ConversationPlannerTest {
         c.say("send to Jane")
         assertEquals(Expectation.AMOUNT, c.state.expecting)
         val p4 = c.say("five hundred shillings")
-        assertTrue(p4.actions.contains(PlannedAction.OpenReview))
+        assertEquals(Expectation.CONFIRMATION, c.state.expecting)
+        assertTrue(p4.actions.none { it == PlannedAction.Proceed })
         val d = c.state.draft!!
         assertEquals(Money.shillings(500), d.amount)
         assertEquals("+254733000111", (d.recipient as ResolvedRecipient.Phone).phone.e164)
@@ -72,7 +73,8 @@ class ConversationPlannerTest {
         assertEquals(2, c.state.pendingChoices.size)
         assertTrue(p.reply.sw.contains("wa kwanza"))
         val p2 = c.say("wa pili")
-        assertTrue(p2.actions.contains(PlannedAction.OpenReview))
+        assertEquals(Expectation.CONFIRMATION, c.state.expecting)
+        assertTrue(p2.reply.sw.contains("Sema ndiyo"))
         assertEquals("Brian Kamau", (c.state.draft!!.recipient as ResolvedRecipient.Phone).label)
     }
 
@@ -99,7 +101,7 @@ class ConversationPlannerTest {
         val p = c.say("send five hundred or six hundred to 0712345678")
         assertNull(c.state.draft!!.amount)
         assertEquals(Expectation.AMOUNT, c.state.expecting)
-        assertTrue(p.actions.none { it is PlannedAction.OpenReview })
+        assertTrue(p.actions.none { it is PlannedAction.Proceed })
         c.say("six hundred")
         assertEquals(Money.shillings(600), c.state.draft!!.amount)
     }
@@ -193,11 +195,40 @@ class ConversationPlannerTest {
         assertFalse(p.reply.en.contains("1234"))
     }
 
-    @Test fun `voice confirmation only opens review and never more`() {
+    @Test fun `yes after the read-back proceeds, and only that`() {
         val c = convo()
         c.say("send 500 to Jane")
+        assertEquals(Expectation.CONFIRMATION, c.state.expecting)
         val p = c.say("yes")
-        assertEquals(listOf(PlannedAction.OpenReview), p.actions)
+        assertEquals(listOf(PlannedAction.Proceed), p.actions)
+        assertEquals(Expectation.NONE, c.state.expecting)
+    }
+
+    @Test fun `yes send it and ndiyo also proceed without changing the draft`() {
+        for (answer in listOf("yes send it", "ndiyo", "go ahead and open M-PESA", "sawa tuma")) {
+            val c = convo()
+            c.say("send 500 to 0712345678")
+            val before = c.state.draft!!.fingerprint()
+            val p = c.say(answer)
+            assertEquals(answer, listOf(PlannedAction.Proceed), p.actions)
+            assertEquals(before, c.state.draft!!.fingerprint())
+        }
+    }
+
+    @Test fun `yes before the draft is complete asks for the missing detail instead`() {
+        val c = convo()
+        c.say("send money to 0712345678")
+        val p = c.say("yes")
+        assertTrue(p.actions.none { it == PlannedAction.Proceed })
+        assertEquals(Expectation.AMOUNT, c.state.expecting)
+    }
+
+    @Test fun `no after the read-back asks what to change`() {
+        val c = convo()
+        c.say("send 500 to 0712345678")
+        val p = c.say("no")
+        assertTrue(p.actions.none { it == PlannedAction.Proceed })
+        assertEquals(Expectation.NONE, c.state.expecting)
     }
 
     @Test fun `switching payment type starts a new draft`() {

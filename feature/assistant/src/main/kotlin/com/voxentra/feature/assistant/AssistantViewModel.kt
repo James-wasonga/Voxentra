@@ -6,6 +6,8 @@ import androidx.lifecycle.viewModelScope
 import com.voxentra.core.model.AppSettings
 import com.voxentra.core.model.CapabilityLevel
 import com.voxentra.core.model.LanguagePreference
+import com.voxentra.core.model.OperatingMode
+import com.voxentra.provider.mpesa.MpesaAdapter
 import com.voxentra.core.storage.SettingsRepository
 import com.voxentra.core.voice.WakeEvents
 import com.voxentra.core.voice.WakeWordService
@@ -16,7 +18,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-enum class ProviderStatus { SIMULATOR, LIVE_LAUNCH_AND_GUIDE, LIVE_GUIDE_ONLY }
+enum class ProviderStatus { SIMULATOR, LIVE_ASSISTED, LIVE_LAUNCH_AND_GUIDE, LIVE_GUIDE_ONLY }
 
 @HiltViewModel
 class AssistantViewModel @Inject constructor(
@@ -32,11 +34,21 @@ class AssistantViewModel @Inject constructor(
         val a = coordinator.adapter
         return when {
             a.isSimulation -> ProviderStatus.SIMULATOR
+            a is MpesaAdapter && a.canAssist() -> ProviderStatus.LIVE_ASSISTED
             a.capabilities().allows(CapabilityLevel.SUPPORTED_LAUNCH) -> ProviderStatus.LIVE_LAUNCH_AND_GUIDE
             else -> ProviderStatus.LIVE_GUIDE_ONLY
         }
     }
 
+    /** Live mode, SIM Toolkit present, but Voxentra can't fill it in yet (service off or disclosure not accepted). */
+    fun assistNeedsAccessibility(): Boolean {
+        if (settings.value.operatingMode != OperatingMode.LIVE_HANDOFF) return false
+        val stk = coordinator.providers.mpesaStk
+        return stk.installedPackage != null && !stk.canAssist()
+    }
+
+    fun proceed() = coordinator.proceed()
+    fun startOver() = coordinator.startOver()
     fun mic() = coordinator.toggleListening()
     fun type(text: String) = coordinator.submitText(text)
     fun cancel() = coordinator.cancel()

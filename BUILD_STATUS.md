@@ -5,7 +5,9 @@
 > co-author or attribution lines (owner's instruction).
 
 ## Current state
-- **Phase:** all 8 phases merged into `main`. Automated work is complete; **physical device verification is pending**.
+- **Phase:** all 8 phases merged into `main`, plus **phase 9 (`feat/09-voice-first-stk`, v0.9.0)**: voice-first
+  flow ("yes" opens M-PESA), owner-authorised SIM Toolkit agent, launch fix, wake phrase on by default,
+  no-stuck navigation. Live STK send-money to the PIN prompt passed on the owner's phone (2026-12-15).
 - **Branch:** `main`
 - **Latest commit:** see `git log -1`
 - **Exact next action:** see the bottom of this file
@@ -38,6 +40,7 @@ $env:JAVA_HOME="F:\AndroidDev\jdk21"; $env:ANDROID_HOME="F:\AndroidDev\sdk"; $en
 | 6 | feat/06-security-accessibility | ✅ merged |
 | 7 | feat/07-product-experience | ✅ merged |
 | 8 | feat/08-testing-release | ✅ merged |
+| 9 | feat/09-voice-first-stk | ✅ merged (owner feedback from the first device test) |
 
 ## Completed functionality
 - Environment inspection. The toolchain was missing and has been installed on F:.
@@ -146,18 +149,22 @@ Phase 3 (2026-12-15, JVM unit tests): **BUILD SUCCESSFUL**, 67 tests, 0 failures
 - These are typed-text results. Accuracy on real speech-recogniser output is **not yet measured** and needs the device.
 
 ## Physical device testing requirements
-No device is connected yet. Steps are in `docs/DEVICE_TESTING.md`.
+Done so far on JamboPhone JP1 / Android 13: package checks, STK menu capture, live STK send money to the
+PIN prompt (owner, PIN cancelled). Still to do: Pay Bill / Buy Goods / Airtime end-to-end to the PIN prompt,
+wake-phrase hit rate, TalkBack, a second phone. Steps are in `docs/DEVICE_TESTING.md`.
 
 ## Known issues and blockers
-- **BLOCKED (owner):** physical phone needed for locale, biometric, launch and accessibility verification.
-- **BLOCKED (provider):** no Safaricom permission or documentation for automating the M-PESA UI. Safaricom web pages return 403 to automated fetch, so the owner should review the M-PESA terms manually.
-- **UNVERIFIED:** M-PESA package name `com.safaricom.mpesa.lifestyle`.
+- **Owner decision (2026-12-15):** assist inside the SIM Toolkit without a Safaricom integration. Safaricom has not
+  authorised this and its terms could not be read (403); Play may reject the accessibility use. See PROVIDER_CAPABILITIES §4.2.
+- The M-PESA app hangs on the owner's phone (white splash, also from the home screen); app assistance is not built.
+- **VERIFIED on device:** M-PESA package `com.safaricom.mpesa.lifestyle` 5.3.1; STK `com.android.stk`.
 
 ## Provider capability limitations
 See `docs/PROVIDER_CAPABILITIES.md` §4.
 
 ## Exact next action
-1. **Owner:** connect an Android phone (`docs/DEVICE_TESTING.md` §1–3), install `app-debug.apk`, and run the diagnostics (§4) and the product checklist D1–D17 (§5). Never complete a real payment.
-2. Record the results in `docs/TEST_REPORT.md` §5 and the capability evidence in `docs/PROVIDER_CAPABILITIES.md` (package name, launch, STK).
+1. **Owner:** on the phone, run Pay Bill, Buy Goods and Airtime by voice up to the STK PIN prompt and press Cancel there.
+   Record what the amount/account prompts say (the agent assumes "Enter Amount" / "Enter Account no.").
+2. Back up `F:\AndroidDev\keys\voxentra-release.keystore` and `keystore.properties`; share `app-release.apk` (README "Share it with friends").
 3. Have a native speaker review the Kiswahili strings and `Phrases.kt`.
 4. Before any release, work through the Play checklist in `docs/RELEASE.md`. Pushing to GitHub needs the owner's explicit go-ahead.

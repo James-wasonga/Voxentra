@@ -11,6 +11,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.voxentra.core.model.AppSettings
 import com.voxentra.core.model.LanguagePreference
+import com.voxentra.core.model.LiveInterface
 import com.voxentra.core.model.OperatingMode
 import com.voxentra.core.model.ThemeMode
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -38,6 +39,22 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
         val contacts = booleanPreferencesKey("contacts_enabled")
         val onboarding = booleanPreferencesKey("onboarding_done")
         val a11y = booleanPreferencesKey("a11y_disclosure_accepted")
+        val live = stringPreferencesKey("live_interface")
+        val schema = intPreferencesKey("schema")
+    }
+
+    /**
+     * Schema 2 (v0.9): voice-first flow. The phone-lock check before handoff becomes opt-in and the
+     * wake phrase becomes opt-out, also for people who saved settings under v0.8.
+     */
+    suspend fun migrate() {
+        context.settingsStore.edit { p ->
+            if ((p[K.schema] ?: 1) < 2) {
+                p[K.auth] = false
+                p[K.wake] = true
+                p[K.schema] = 2
+            }
+        }
     }
 
     val settings: Flow<AppSettings> = context.settingsStore.data.map(::read)
@@ -58,6 +75,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
             contactsEnabled = p[K.contacts] ?: d.contactsEnabled,
             onboardingDone = p[K.onboarding] ?: d.onboardingDone,
             accessibilityDisclosureAccepted = p[K.a11y] ?: d.accessibilityDisclosureAccepted,
+            liveInterface = p[K.live]?.let { runCatching { LiveInterface.valueOf(it) }.getOrNull() } ?: d.liveInterface,
         )
     }
 
@@ -77,6 +95,8 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
             p[K.contacts] = n.contactsEnabled
             p[K.onboarding] = n.onboardingDone
             p[K.a11y] = n.accessibilityDisclosureAccepted
+            p[K.live] = n.liveInterface.name
+            p[K.schema] = 2
         }
     }
 

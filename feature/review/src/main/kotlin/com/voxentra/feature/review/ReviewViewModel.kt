@@ -96,7 +96,8 @@ class ReviewViewModel @Inject constructor(private val coordinator: AssistantCoor
             AuthResult.Success -> {
                 val ok = coordinator.onDeviceAuthenticated(t)
                 _state.update { it.copy(authenticated = ok, noDeviceLock = false, message = if (ok) null else ReviewMessage.Expired) }
-                if (!ok) reissue(ReviewMessage.Expired)
+                // One step: a successful unlock continues straight to M-PESA (no second tap).
+                if (ok) handoff(acknowledgeDuplicate = false) else reissue(ReviewMessage.Expired)
             }
             is AuthResult.Unavailable -> _state.update { it.copy(noDeviceLock = true) }
             AuthResult.Cancelled -> Unit

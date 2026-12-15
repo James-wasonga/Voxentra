@@ -23,10 +23,16 @@ import javax.inject.Singleton
 class AndroidSpeechEngine @Inject constructor(@ApplicationContext private val context: Context) : SpeechEngine {
 
     @Volatile private var current: SpeechRecognizer? = null
+    /** The session currently holding the microphone; a new session always replaces it (newest wins). */
+    private var active: kotlinx.coroutines.channels.ProducerScope<SpeechEvent>? = null
 
     override val isAvailable: Boolean get() = SpeechRecognizer.isRecognitionAvailable(context)
 
     override fun listen(request: ListenRequest): Flow<SpeechEvent> = callbackFlow {
+        // Only one recogniser may hold the mic: end any other session (e.g. the wake-phrase loop)
+        // first, so a single tap on the mic always starts listening instead of failing as "busy".
+        active?.takeIf { it !== this }?.close()
+        active = this
         val recognizer = SpeechRecognizer.createSpeechRecognizer(context)
         current = recognizer
         val locale = VoiceLocales.primary(request.language)
@@ -84,6 +90,7 @@ class AndroidSpeechEngine @Inject constructor(@ApplicationContext private val co
             runCatching { recognizer.cancel() }
             recognizer.destroy()
             if (current === recognizer) current = null
+            if (active === this) active = null
         }
     }.flowOn(Dispatchers.Main.immediate)
 

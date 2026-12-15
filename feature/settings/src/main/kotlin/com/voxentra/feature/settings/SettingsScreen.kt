@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.voxentra.core.model.LanguagePreference
+import com.voxentra.core.model.LiveInterface
 import com.voxentra.core.model.OperatingMode
 import com.voxentra.core.model.ThemeMode
 import java.util.Locale
@@ -118,6 +119,14 @@ fun SettingsScreen(
             Radio(stringResource(R.string.st_mode_sim), s.operatingMode == OperatingMode.MOCK) { vm.update { it.copy(operatingMode = OperatingMode.MOCK) } }
             Radio(stringResource(R.string.st_mode_live), s.operatingMode == OperatingMode.LIVE_HANDOFF) {
                 if (s.operatingMode != OperatingMode.LIVE_HANDOFF) confirmLive = true
+            }
+            if (s.operatingMode == OperatingMode.LIVE_HANDOFF) {
+                Label(R.string.st_live_iface)
+                listOf(
+                    LiveInterface.AUTO to R.string.st_live_iface_auto,
+                    LiveInterface.SIM_TOOLKIT to R.string.st_live_iface_stk,
+                    LiveInterface.MPESA_APP to R.string.st_live_iface_app,
+                ).forEach { (v, l) -> Radio(stringResource(l), s.liveInterface == v) { vm.update { it.copy(liveInterface = v) } } }
             }
             Toggle(stringResource(R.string.st_device_auth), stringResource(R.string.st_device_auth_note), s.requireDeviceAuth) { on ->
                 vm.update { it.copy(requireDeviceAuth = on) }

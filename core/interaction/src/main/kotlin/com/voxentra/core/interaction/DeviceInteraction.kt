@@ -41,11 +41,17 @@ class DeviceInteraction(private val context: Context) {
 
     fun hasLauncher(pkg: String): Boolean = context.packageManager.getLaunchIntentForPackage(pkg) != null
 
-    /** Launch only while Voxentra is visible (background activity starts are not permitted). */
-    fun launch(pkg: String): AdapterResult {
-        if (!ForegroundTracker.appVisible) return AdapterResult.Failed(FailureReason.LAUNCH_BLOCKED)
+    /**
+     * Opens the provider exactly as the home-screen icon does (MAIN/LAUNCHER intent with
+     * NEW_TASK | RESET_TASK_IF_NEEDED). [freshTask] additionally clears an existing task so the
+     * provider starts at its first screen. Allowed while Voxentra is visible, or while its
+     * accessibility service is bound (an Android background-activity-start exemption).
+     */
+    fun launch(pkg: String, freshTask: Boolean = false): AdapterResult {
+        if (!ForegroundTracker.appVisible && VoxentraAccessibilityService.instance == null) return AdapterResult.Failed(FailureReason.LAUNCH_BLOCKED)
         val intent = context.packageManager.getLaunchIntentForPackage(pkg) ?: return AdapterResult.Failed(FailureReason.NOT_INSTALLED)
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
+        if (freshTask) intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
         return runCatching { context.startActivity(intent); AdapterResult.Done }
             .getOrElse { AdapterResult.Failed(FailureReason.LAUNCH_BLOCKED) }
     }

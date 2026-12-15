@@ -47,6 +47,9 @@ import com.voxentra.core.voice.VoiceFeedback
 import com.voxentra.core.voice.WakeEvents
 import com.voxentra.provider.mock.MockOutcome
 import com.voxentra.provider.mock.MockProviderAdapter
+import com.voxentra.provider.mpesa.MpesaAdapter
+import com.voxentra.provider.mpesa.StkRunResult
+import com.voxentra.provider.mpesa.StkStopReason
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -138,6 +141,7 @@ class AssistantCoordinator @Inject constructor(
 
     init {
         scope.launch {
+            settingsRepo.migrate()
             settingsRepo.settings.collect { s ->
                 val modeChanged = s.operatingMode != settings.operatingMode
                 settings = s
@@ -145,6 +149,8 @@ class AssistantCoordinator @Inject constructor(
                 voice.enabled = s.spokenFeedback
                 contacts.userEnabled = s.contactsEnabled
                 session.policy = SessionPolicy(requireDeviceAuth = s.requireDeviceAuth)
+                providers.assistConsent = s.accessibilityDisclosureAccepted
+                providers.liveInterface = s.liveInterface
                 if (modeChanged) cancel(silent = true) // never carry a draft across mock/live
                 _ui.update { it.copy(mode = s.operatingMode, providerId = adapter.id) }
             }
@@ -152,6 +158,12 @@ class AssistantCoordinator @Inject constructor(
         scope.launch { session.state.collect { st -> _ui.update { it.copy(session = st) } } }
         scope.launch { session.draft.collect { d -> _ui.update { it.copy(draft = d) } } }
         scope.launch { WakeEvents.events.collect { m -> onWake(m.trailingCommand) } }
+        scope.launch {
+            ForegroundTracker.topActivity.collect { top ->
+                // Voxentra is on screen again, so the user is no longer typing a PIN in M-PESA.
+                if (top != null && top != MockProviderAdapter.ACTIVITY_NAME && _ui.value.mic == MicPhase.PAUSED_SENSITIVE && session.state.value != SessionState.PREPARING) exitSensitive()
+            }
+        }
         scope.launch { watchProviderScreens() }
         registerScreenOffReceiver()
     }
@@ -178,13 +190,23 @@ class AssistantCoordinator @Inject constructor(
             _ui.update { it.copy(mic = MicPhase.LISTENING, partial = "", lastErrorKey = null) }
             var finalText: com.voxentra.core.model.Transcript? = null
             var error: SpeechError? = null
-            speech.listen(ListenRequest(settings.language)).collect { ev ->
-                when (ev) {
-                    is SpeechEvent.Partial -> _ui.update { it.copy(partial = if (Redactor.mentionsSecret(ev.text)) "…" else ev.text) }
-                    is SpeechEvent.Final -> finalText = ev.transcript
-                    is SpeechEvent.Error -> error = ev.kind
-                    else -> Unit
+            for (attempt in 0..2) {
+                var ready = false
+                error = null
+                speech.listen(ListenRequest(settings.language)).collect { ev ->
+                    when (ev) {
+                        SpeechEvent.Ready, SpeechEvent.SpeechStarted -> ready = true
+                        is SpeechEvent.Partial -> _ui.update { it.copy(partial = if (Redactor.mentionsSecret(ev.text)) "…" else ev.text) }
+                        is SpeechEvent.Final -> finalText = ev.transcript
+                        is SpeechEvent.Error -> error = ev.kind
+                        else -> Unit
+                    }
                 }
+                // The recogniser was still being released by the wake-phrase loop: retry quietly
+                // instead of making the user tap twice.
+                val transient = !ready && finalText == null && error in setOf(SpeechError.BUSY, SpeechError.OTHER, SpeechError.AUDIO)
+                if (!transient) break
+                kotlinx.coroutines.delay(300L * (attempt + 1))
             }
             _ui.update { it.copy(partial = "") }
             val t = finalText
@@ -234,6 +256,12 @@ class AssistantCoordinator @Inject constructor(
                 respond(com.voxentra.core.language.Phrases.secret, emptyList())
                 return@withLock
             }
+            if (session.state.value == SessionState.PREPARING) {
+                add(ChatRole.USER, text)
+                respond(Reply("One moment — I'm still filling in M-PESA.", "Subiri kidogo — bado ninajaza M-PESA."), emptyList())
+                return@withLock
+            }
+            closeFinishedHandoff()
             add(ChatRole.USER, text)
             val (_, cmd) = AlternativeSelector.select(
                 com.voxentra.core.model.Transcript(text, "", null, alternatives), parser, dialog.expecting,
@@ -257,14 +285,17 @@ class AssistantCoordinator @Inject constructor(
                 session.onListeningAborted()
             }
 
+            if (plan.draftChanged) duplicatePending = false
             val guidance = mutableListOf<Reply>()
+            var proceed = false
             for (action in plan.actions) {
                 when (action) {
-                    // Navigation/preparation of the provider happen only after explicit review (handoff).
+                    // Navigation/preparation of the provider happen only after the user said yes (handoff).
                     is PlannedAction.NavigateTo, is PlannedAction.PrepareFields -> Unit
                     PlannedAction.OpenReview -> {
                         if (session.draft.value?.isComplete == true) _ui.update { it.copy(reviewRequested = true) }
                     }
+                    PlannedAction.Proceed -> proceed = session.draft.value?.isComplete == true
                     else -> when (val o = controller.execute(action, adapter, consent())) {
                         is ActionOutcome.Guided -> guidance += o.steps
                         is ActionOutcome.Refused -> guidance += failureReply(o.reason)
@@ -274,6 +305,11 @@ class AssistantCoordinator @Inject constructor(
                 }
             }
             _ui.update { it.copy(expecting = dialog.expecting) }
+            if (proceed) {
+                // Go straight on; the handoff runs outside this turn's lock.
+                scope.launch { proceedNow(fromVoice) }
+                return@withLock
+            }
             respond(plan.reply, guidance)
             // Sequential conversation: re-open the mic for the answer when we asked a question by voice.
             if (fromVoice && dialog.expecting != Expectation.NONE && !_ui.value.reviewRequested) {
@@ -323,7 +359,40 @@ class AssistantCoordinator @Inject constructor(
 
     fun onDeviceAuthenticated(t: ReviewToken): Boolean = session.onDeviceAuthenticated(t)
 
-    /** The single user-tapped handoff. Returns the refusal reason, or null on success. */
+    /** Set when the last attempt was refused as a recent duplicate; the next "yes" acknowledges it. */
+    @Volatile private var duplicatePending = false
+
+    /** "Send with M-PESA" on the draft card, or a spoken "yes" after the read-back. */
+    fun proceed() { scope.launch { proceedNow(fromVoice = false) } }
+
+    private suspend fun proceedNow(fromVoice: Boolean) {
+        val d = session.draft.value ?: return
+        if (!d.isComplete) return
+        if (session.policy.requireDeviceAuth) {
+            // Optional extra check chosen by the user: the review screen asks for the phone lock,
+            // then continues to M-PESA by itself.
+            _ui.update { it.copy(reviewRequested = true) }
+            return
+        }
+        val token = session.openReview() ?: run { system(failureReply(FailureReason.STALE_DRAFT)); return }
+        when (val reason = handoff(token, acknowledgeDuplicate = duplicatePending)) {
+            null -> duplicatePending = false
+            HandoffDecision.Reason.DUPLICATE_RECENT -> {
+                duplicatePending = true
+                dialog = dialog.copy(expecting = Expectation.CONFIRMATION)
+                _ui.update { it.copy(expecting = Expectation.CONFIRMATION) }
+                respond(Reply(
+                    "You already sent this same payment a few minutes ago. Say yes again if you really want to send it again, or say cancel.",
+                    "Tayari ulituma malipo haya haya dakika chache zilizopita. Sema ndiyo tena kama kweli unataka kutuma tena, au sema acha.",
+                ), emptyList())
+                if (fromVoice) startListening()
+            }
+            HandoffDecision.Reason.DEBOUNCED, HandoffDecision.Reason.IN_PROGRESS -> Unit
+            else -> system(failureReply(FailureReason.STALE_DRAFT))
+        }
+    }
+
+    /** The single handoff (after "yes", or after the optional review screen). Returns the refusal reason, or null on success. */
     suspend fun handoff(token: ReviewToken, acknowledgeDuplicate: Boolean): HandoffDecision.Reason? {
         val a = adapter
         val decision = session.beginHandoff(token, acknowledgeDuplicate)
@@ -348,6 +417,8 @@ class AssistantCoordinator @Inject constructor(
             session.onHandoffLaunched()
             history.record(draft, "MOCK", HistoryOutcome.HANDOFF_STARTED)
             // Simulator now shows the prepared form; the user taps Continue/Approve there themselves.
+        } else if (a is MpesaAdapter && a.canAssist()) {
+            assistInStk(a, draft)
         } else {
             val steps = a.guidance(draft.type.guidanceTopic(), draft)
             add(ChatRole.ASSISTANT, Reply("Opening M-PESA. Follow these steps:", "Ninafungua M-PESA. Fuata hatua hizi:").forLang(dialog.lang), steps.map { it.forLang(dialog.lang) })
@@ -366,6 +437,57 @@ class AssistantCoordinator @Inject constructor(
         return null
     }
 
+    /**
+     * Live SIM Toolkit assistance: open the STK on a fresh menu, let the agent walk the menus and fill
+     * the reviewed details, and stop at the PIN. The user enters the PIN and confirms in M-PESA.
+     */
+    private suspend fun assistInStk(a: MpesaAdapter, draft: TransactionDraft) {
+        val lang = dialog.lang
+        add(ChatRole.ASSISTANT, Reply("Opening M-PESA in SIM Toolkit and filling in the details…", "Ninafungua M-PESA kwenye SIM Toolkit na kujaza maelezo…").forLang(lang))
+        ObservationGate.openGate()
+        val launched = controller.execute(PlannedAction.LaunchProvider, a, consent())
+        val result: StkRunResult = if (launched == ActionOutcome.Executed) {
+            a.assist(draft) {
+                val cur = session.draft.value
+                cur != null && cur.id == draft.id && cur.version == draft.version && session.state.value == SessionState.PREPARING
+            }
+        } else {
+            StkRunResult.Stopped(StkStopReason.APP_SWITCHED, emptyList())
+        }
+        ObservationGate.close()
+        session.onHandoffLaunched()
+        when (result) {
+            is StkRunResult.ReachedPin -> {
+                val r = Reply(
+                    "Done. Check the details M-PESA shows, then enter your PIN in M-PESA yourself. I've stopped listening.",
+                    "Tayari. Kagua maelezo ambayo M-PESA inaonyesha, kisha weka PIN yako ndani ya M-PESA wewe mwenyewe. Nimeacha kusikiliza.",
+                )
+                add(ChatRole.ASSISTANT, r.forLang(lang))
+                speakReply(r)
+                history.record(draft, "LIVE", HistoryOutcome.HANDOFF_STARTED)
+            }
+            is StkRunResult.Stopped -> {
+                val remaining = a.guidance(draft.type.guidanceTopic(), draft)
+                val why = stkStopReply(result.why)
+                add(ChatRole.ASSISTANT, why.forLang(lang), remaining.map { it.forLang(lang) })
+                speakReply(Reply(why.en + " " + remaining.joinToString(" ") { it.en }, why.sw + " " + remaining.joinToString(" ") { it.sw }))
+                history.record(draft, "LIVE", HistoryOutcome.HANDOFF_STARTED)
+            }
+        }
+        enterSensitive()
+        session.onAwaitingProvider()
+        _ui.update { it.copy(result = ResultKind.LIVE_AWAITING_USER) }
+    }
+
+    private fun stkStopReply(why: StkStopReason): Reply = when (why) {
+        StkStopReason.AMBIGUOUS_SIM -> Reply("You have more than one Safaricom line. Pick the SIM yourself, then continue:", "Una laini zaidi ya moja za Safaricom. Chagua SIM wewe mwenyewe, kisha endelea:")
+        StkStopReason.REPROMPT -> Reply("M-PESA asked for the same detail again, so it may have been rejected. Please check and continue yourself:", "M-PESA imeuliza maelezo yale yale tena, huenda yamekataliwa. Tafadhali kagua na uendelee mwenyewe:")
+        StkStopReason.SERVICE_OFF -> Reply("I can't fill in M-PESA because Voxentra's accessibility service is off. Please continue yourself:", "Siwezi kujaza M-PESA kwa sababu huduma ya ufikivu ya Voxentra imezimwa. Tafadhali endelea mwenyewe:")
+        StkStopReason.DRAFT_CHANGED -> Reply("The details changed, so I stopped. Please check M-PESA:", "Maelezo yamebadilika, kwa hiyo nimesimama. Tafadhali angalia M-PESA:")
+        StkStopReason.UNSUPPORTED_AMOUNT -> Reply("M-PESA only takes whole shillings. Please continue yourself:", "M-PESA hupokea shilingi kamili tu. Tafadhali endelea mwenyewe:")
+        else -> Reply("SIM Toolkit showed something I didn't expect, so I stopped. Please continue yourself:", "SIM Toolkit imeonyesha kitu nisichotarajia, kwa hiyo nimesimama. Tafadhali endelea mwenyewe:")
+    }
+
     /** Live mode: the user explicitly reports what M-PESA showed. Never treated as verified. */
     fun reportLiveOutcome(done: Boolean) {
         val d = session.draft.value
@@ -373,6 +495,33 @@ class AssistantCoordinator @Inject constructor(
         exitSensitive()
         _ui.update { it.copy(result = if (done) ResultKind.LIVE_USER_REPORTED_DONE else ResultKind.LIVE_NOT_COMPLETED) }
         scope.launch { d?.let { history.record(it, "LIVE", HistoryOutcome.UNKNOWN_RESULT) } }
+    }
+
+    /**
+     * A new request after a handoff: the previous one is over (the user either finished in M-PESA or
+     * abandoned it). Close it as "not verified" and start clean, so nothing ever gets stuck.
+     */
+    private fun closeFinishedHandoff() {
+        val st = session.state.value
+        if (st.isPreHandoff && _ui.value.result == ResultKind.NONE) return
+        if (st == SessionState.HANDOFF || st == SessionState.AWAITING_PROVIDER) session.onOutcome(OutcomeSource.NONE)
+        exitSensitive()
+        session.reset()
+        dialog = DialogState(lang = dialog.lang)
+        duplicatePending = false
+        _ui.update { it.copy(result = ResultKind.NONE, expecting = Expectation.NONE, reviewRequested = false) }
+    }
+
+    /** "Start over" / back on the home screen: drop whatever is in progress and return to idle. */
+    fun startOver() {
+        if (session.state.value == SessionState.PREPARING) adapter.safeStop()
+        if (session.state.value.isPreHandoff) cancel(silent = true) else closeFinishedHandoff()
+        session.reset()
+        listenJob?.cancel()
+        speech.stop()
+        voice.stop()
+        MicrophoneGate.setAssistantBusy(false)
+        _ui.update { it.copy(result = ResultKind.NONE, expecting = Expectation.NONE, reviewRequested = false, partial = "", mic = if (MicrophoneGate.mayCapture) MicPhase.IDLE else it.mic) }
     }
 
     fun finishResult() {
@@ -444,6 +593,7 @@ class AssistantCoordinator @Inject constructor(
         voice.stop()
         adapter.safeStop()
         session.cancel()
+        duplicatePending = false
         dialog = DialogState(lang = dialog.lang)
         MicrophoneGate.setAssistantBusy(false)
         _ui.update { it.copy(reviewRequested = false, expecting = Expectation.NONE, mic = if (MicrophoneGate.mayCapture) MicPhase.IDLE else it.mic) }

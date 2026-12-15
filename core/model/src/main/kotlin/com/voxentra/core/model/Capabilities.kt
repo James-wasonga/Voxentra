@@ -38,6 +38,12 @@ enum class EvidenceSource {
 
     /** A recorded physical-device verification by the owner. Only valid together with another source for automation levels. */
     DEVICE_VERIFICATION,
+
+    /**
+     * Explicit instruction from the product owner to assist inside an interface on their own device
+     * (recorded in docs/PROVIDER_CAPABILITIES.md with date and scope). Used for the SIM Toolkit agent.
+     */
+    OWNER_AUTHORIZATION,
 }
 
 data class CapabilityEvidence(
