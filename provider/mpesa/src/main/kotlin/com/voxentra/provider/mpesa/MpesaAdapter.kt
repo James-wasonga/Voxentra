@@ -6,6 +6,7 @@ import com.voxentra.core.interaction.FailureReason
 import com.voxentra.core.interaction.ProviderAdapter
 import com.voxentra.core.interaction.ProviderScreen
 import com.voxentra.core.interaction.ScreenContext
+import com.voxentra.core.interaction.automation.UiDriver
 import com.voxentra.core.model.CapabilityEvidence
 import com.voxentra.core.model.CapabilityLevel
 import com.voxentra.core.model.EvidenceSource
@@ -36,7 +37,7 @@ data class PackageTrust(
 interface PackageOps {
     fun isInstalled(pkg: String): Boolean
     fun hasLauncher(pkg: String): Boolean
-    fun launch(pkg: String): AdapterResult
+    fun launch(pkg: String, freshTask: Boolean = false): AdapterResult
     fun trust(pkg: String): PackageTrust?
 }
 
@@ -64,11 +65,13 @@ object PackageValidator {
 /**
  * Safaricom M-PESA adapter (live mode). Evidence-based capabilities (docs/PROVIDER_CAPABILITIES.md):
  *  - GUIDED_HANDOFF: always (speaking/showing manual steps needs no provider permission).
- *  - SUPPORTED_LAUNCH: only if a candidate package is installed and exposes a launcher intent
- *    (documented Android mechanism). Package names remain UNVERIFIED until checked on a device.
- *  - PERMITTED_ASSISTED_NAVIGATION / PERMITTED_FIELD_PREPARATION: **never granted** — no provider
- *    permission or documentation exists. navigate()/prepare() therefore return NotPermitted and
- *    never touch the provider UI, regardless of what accessibility could technically see.
+ *  - SUPPORTED_LAUNCH: only if a candidate package is installed, exposes a launcher intent and
+ *    passes [PackageValidator] (documented Android mechanism).
+ *  - PERMITTED_ASSISTED_NAVIGATION / PERMITTED_FIELD_PREPARATION: SIM Toolkit only, on the owner's
+ *    explicit instruction (2026-12-15), and only while the user has accepted the accessibility
+ *    disclosure and enabled the service. The [StkAutomation] agent walks menus by label, fills
+ *    non-secret fields and stops at the PIN; it never enters a PIN or confirms. The M-PESA app is
+ *    launch + guidance only (its screens have not been verified).
  * There is no deep link or payment API: none is documented, so none is invented.
  */
 class MpesaAdapter(
@@ -78,6 +81,10 @@ class MpesaAdapter(
     scope: CoroutineScope,
     /** Owner-pinned signing digest from device verification, if any. */
     private val pinnedSha256: () -> String? = { null },
+    /** Accessibility driver used by the STK agent (null = no assistance possible). */
+    private val driver: UiDriver? = null,
+    /** True when the user accepted the accessibility disclosure (consent for assistance). */
+    private val assistConsent: () -> Boolean = { false },
     private val candidates: List<String> = when (variant) {
         MpesaInterface.APP -> APP_PACKAGES
         MpesaInterface.SIM_TOOLKIT -> STK_PACKAGES
@@ -105,7 +112,34 @@ class MpesaAdapter(
                 "2026-12-15",
             )
         }
+        if (canAssist()) {
+            val ev = CapabilityEvidence(
+                EvidenceSource.OWNER_AUTHORIZATION,
+                "Owner instruction 2026-12-15; STK labels device-verified on JamboPhone JP1 / Android 13 (docs/PROVIDER_CAPABILITIES.md §4.2)",
+                "2026-12-15",
+            )
+            grants[CapabilityLevel.PERMITTED_ASSISTED_NAVIGATION] = ev
+            grants[CapabilityLevel.PERMITTED_FIELD_PREPARATION] = ev
+        }
         return ProviderCapabilities(id, grants)
+    }
+
+    /** STK assistance is possible: STK present and launchable, service connected, user consented. */
+    fun canAssist(): Boolean {
+        if (variant != MpesaInterface.SIM_TOOLKIT) return false
+        val pkg = installedPackage ?: return false
+        return driver?.connected == true && assistConsent() && ops.hasLauncher(pkg) && PackageValidator.allowsLaunch(verdict(pkg))
+    }
+
+    /**
+     * Runs the STK agent for a reviewed draft. Caller must have launched the STK and opened the
+     * observation gate; [stillValid] is re-checked before every action.
+     */
+    suspend fun assist(draft: TransactionDraft, stillValid: () -> Boolean): StkRunResult {
+        val d = driver
+        if (!canAssist() || d == null) return StkRunResult.Stopped(StkStopReason.SERVICE_OFF, emptyList())
+        val goal = StkGoal.from(draft) ?: return StkRunResult.Stopped(StkStopReason.UNSUPPORTED_AMOUNT, emptyList())
+        return StkAutomation(d, packageNames).run(goal, stillValid)
     }
 
     /** STK is a platform component (system app, no store installer); the M-PESA app must come from a trusted store or match the pin. */
@@ -134,7 +168,8 @@ class MpesaAdapter(
         if (!capabilities().allows(CapabilityLevel.SUPPORTED_LAUNCH)) {
             return AdapterResult.NotPermitted(CapabilityLevel.SUPPORTED_LAUNCH, guidance(GuidanceTopic.INSTALL_PROVIDER, null))
         }
-        return ops.launch(pkg)
+        // STK: start from a fresh menu every time (an old task may be sitting deep in a sub-menu).
+        return ops.launch(pkg, freshTask = variant == MpesaInterface.SIM_TOOLKIT)
     }
 
     override suspend fun navigate(type: PaymentType): AdapterResult =
@@ -146,7 +181,8 @@ class MpesaAdapter(
     override fun guidance(topic: GuidanceTopic, draft: TransactionDraft?): List<Reply> =
         MpesaGuidance.steps(variant, topic, draft)
 
-    override fun safeStop() = Unit // the adapter never acts inside M-PESA, so there is nothing to abort
+    /** The STK agent checks the caller's validity callback before every action; closing the gate stops reads. */
+    override fun safeStop() = com.voxentra.core.interaction.ObservationGate.close()
 
     companion object {
         /** UNVERIFIED candidates (see docs/PROVIDER_CAPABILITIES.md §3); must match <queries>. */
@@ -231,7 +267,7 @@ object MpesaGuidance {
                 ),
             )
             GuidanceTopic.ENABLE_ACCESSIBILITY -> listOf(
-                Reply("Accessibility assistance is optional and is not used for M-PESA.", "Usaidizi wa ufikivu ni hiari na hautumiki kwa M-PESA."),
+                Reply("Turn on Voxentra in Accessibility settings and I can fill in M-PESA SIM Toolkit for you; you only enter your PIN.", "Washa Voxentra kwenye mipangilio ya Ufikivu nami nitakujazia M-PESA SIM Toolkit; wewe unaweka PIN tu."),
             )
         }
     }

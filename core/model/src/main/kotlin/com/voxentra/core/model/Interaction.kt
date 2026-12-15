@@ -28,6 +28,12 @@ sealed interface PlannedAction {
     data class NavigateTo(val type: PaymentType) : PlannedAction
     data class PrepareFields(val draftId: String, val draftVersion: Int) : PlannedAction
     data object OpenReview : PlannedAction
+    /**
+     * The user said "yes" to the read-back of a complete draft: go to the provider now (through
+     * the review screen only when device authentication is required). The user still authorises
+     * the payment with their PIN inside M-PESA; Voxentra never confirms it.
+     */
+    data object Proceed : PlannedAction
     data class ShowGuidance(val topic: GuidanceTopic) : PlannedAction
     data object CancelSession : PlannedAction
     data object ShowHelp : PlannedAction

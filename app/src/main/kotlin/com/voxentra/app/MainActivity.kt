@@ -7,10 +7,18 @@ import androidx.activity.enableEdgeToEdge
 import androidx.biometric.BiometricManager.Authenticators
 import androidx.biometric.BiometricPrompt
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -42,6 +50,7 @@ object Routes {
     const val DIAGNOSTICS = "diagnostics"
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @AndroidEntryPoint
 class MainActivity : FragmentActivity() {
 
@@ -67,6 +76,7 @@ class MainActivity : FragmentActivity() {
                             onOpenReview = { if (nav.currentDestination?.route == Routes.HOME) nav.navigate(Routes.REVIEW) },
                             onOpenSettings = { nav.navigate(Routes.SETTINGS) },
                             onOpenHistory = { nav.navigate(Routes.HISTORY) },
+                            onOpenAccessibility = { nav.navigate(Routes.DISCLOSURE) },
                         )
                     }
                     composable(Routes.REVIEW) { ReviewScreen(onClose = { nav.popBackStack(Routes.HOME, inclusive = false) }) }
@@ -82,7 +92,18 @@ class MainActivity : FragmentActivity() {
                     composable(Routes.HISTORY) { HistoryScreen(onBack = { nav.popBackStack() }) }
                     composable(Routes.DISCLOSURE) { AccessibilityDisclosureScreen(onBack = { nav.popBackStack() }) }
                     composable(Routes.DIAGNOSTICS) {
-                        Scaffold { pad -> DiagnosticsScreen(onBiometricTest = ::biometricTest, modifier = Modifier.padding(pad)) }
+                        Scaffold(
+                            topBar = {
+                                TopAppBar(
+                                    title = { Text(stringResource(R.string.diagnostics_title)) },
+                                    navigationIcon = {
+                                        IconButton(onClick = { nav.popBackStack() }) {
+                                            Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back))
+                                        }
+                                    },
+                                )
+                            },
+                        ) { pad -> DiagnosticsScreen(onBiometricTest = ::biometricTest, modifier = Modifier.padding(pad)) }
                     }
                 }
             }

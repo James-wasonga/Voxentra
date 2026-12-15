@@ -71,19 +71,28 @@ enum class ThemeMode { SYSTEM, LIGHT, DARK }
 /** Which operating mode the assistant is in. Mock and live are never mixed in one session. */
 enum class OperatingMode { MOCK, LIVE_HANDOFF }
 
+/** Which M-PESA interface live mode uses. AUTO = SIM Toolkit when Voxentra can fill it in, else the app. */
+enum class LiveInterface { AUTO, SIM_TOOLKIT, MPESA_APP }
+
 /** User settings (DataStore-backed). Defaults are privacy-preserving. */
 data class AppSettings(
     val language: LanguagePreference = LanguagePreference.AUTO,
     val operatingMode: OperatingMode = OperatingMode.MOCK,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
-    val wakeWordEnabled: Boolean = false,
+    /** "Hello Voxentra" while the app is open (and for [wakeSessionMinutes] after leaving it). Needs mic permission. */
+    val wakeWordEnabled: Boolean = true,
     /** 0 = strict (exact phrase), 1 = normal, 2 = lenient (more recogniser variants). */
     val wakeSensitivity: Int = 1,
     val wakeSessionMinutes: Int = 5,
     val speechRate: Float = 1.0f,
     val spokenFeedback: Boolean = true,
     val historyEnabled: Boolean = false,
-    val requireDeviceAuth: Boolean = true,
+    /**
+     * Extra phone-lock check before opening M-PESA. Off by default: the M-PESA PIN, entered by the
+     * user inside M-PESA, is the real authorisation, and a second unlock only slows payments down.
+     */
+    val requireDeviceAuth: Boolean = false,
+    val liveInterface: LiveInterface = LiveInterface.AUTO,
     val contactsEnabled: Boolean = false,
     val onboardingDone: Boolean = false,
     val accessibilityDisclosureAccepted: Boolean = false,

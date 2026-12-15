@@ -43,8 +43,9 @@ describes the threat model and the controls that are implemented. The "Where" co
 
 1. There is no code path that reads, stores or enters a PIN, OTP or password.
 2. There is no `submit`/`confirm` action type. Final confirmation is always a user tap inside the provider.
-3. Navigation and field preparation of the real M-PESA app are **not granted** (no official mechanism found;
-   see `PROVIDER_CAPABILITIES.md`). Granting requires new evidence and a code change, not configuration.
+3. Navigation and field preparation of the real M-PESA **app** are not granted. In the **SIM Toolkit** they
+   are granted on the owner's instruction (`PROVIDER_CAPABILITIES.md` §4.2): allowlisted menu labels and
+   non-secret fields only, stopping at the PIN, never confirming. Safaricom has not authorised this.
 4. Cancel after handoff never claims the provider transaction was cancelled.
 5. No root, hidden APIs, hard-coded coordinates, ADB input injection or security bypasses.
 
@@ -56,7 +57,12 @@ describes the threat model and the controls that are implemented. The "Where" co
   during authorization.
 - Installer-based trust can be wrong on devices with unusual stores. Owner pinning (TOFU) is available but has no UI yet.
 - Screen-off cancellation depends on the `ACTION_SCREEN_OFF` broadcast while the process is alive.
-- Only JVM unit tests run so far. Device, TalkBack and OEM behaviour is unverified.
+- The STK agent depends on STK labels that Safaricom can change; unknown screens stop it safely, but a
+  relabelled menu could in theory lead to a different allowlisted item. Every fill is still followed by
+  the provider's own PIN prompt and confirmation, which only the user can complete.
+- Saying "yes" by voice now starts the handoff; a misheard amount is caught by the read-back and by
+  M-PESA's own confirmation. The optional phone-lock check (Settings) adds a step for people who want it.
+- Device testing so far: one phone (JamboPhone JP1, Android 13), send money to the PIN prompt only.
 
 ## 5. Reporting
 

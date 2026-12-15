@@ -47,8 +47,8 @@ object Phrases {
     fun readBack(d: TransactionDraft): Reply {
         val (en, sw) = typeName(d.type)
         return Reply(
-            "$en: ${amountEn(d)} to ${targetEn(d)}. Please check the details on screen. When you are ready, tap Continue yourself — voice alone never sends money.",
-            "$sw: ${amountEn(d)} kwa ${targetSw(d)}. Tafadhali kagua maelezo kwenye skrini. Ukiwa tayari, bonyeza Endelea wewe mwenyewe — sauti pekee haitumi pesa.",
+            "$en: ${amountEn(d)} to ${targetEn(d)}. Shall I open M-PESA? Say yes, or tell me what to change.",
+            "$sw: ${amountEn(d)} kwa ${targetSw(d)}. Nifungue M-PESA? Sema ndiyo, au niambie cha kubadilisha.",
         )
     }
 
@@ -127,9 +127,10 @@ object Phrases {
         "Unaweza kusema: tuma mia tano kwa Brian; lipa mia mbili kwa till 123456; lipa bili 888880 akaunti 123; nunua airtime kwa namba yangu; au acha. Mimi naandaa maelezo, wewe unakagua na kuthibitisha ndani ya M-PESA.",
     )
     val reviewOnScreen = Reply(
-        "The details are on screen. Please review them and tap the button yourself — I can't confirm payments by voice.",
-        "Maelezo yako kwenye skrini. Tafadhali yakague na ubonyeze kitufe wewe mwenyewe — siwezi kuthibitisha malipo kwa sauti.",
+        "The details are on screen. Say yes to open M-PESA, or tell me what to change.",
+        "Maelezo yako kwenye skrini. Sema ndiyo nifungue M-PESA, au niambie cha kubadilisha.",
     )
+    val proceeding = Reply("Okay.", "Sawa.")
     val whatNext = Reply("What would you like to do with that?", "Ungependa kufanya nini na hiyo?")
     val newTransaction = Reply("Okay, starting a new request instead.", "Sawa, naanza ombi jipya badala yake.")
 }

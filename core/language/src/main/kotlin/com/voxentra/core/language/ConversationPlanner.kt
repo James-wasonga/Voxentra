@@ -59,6 +59,13 @@ class ConversationPlanner(
         if (ParseIssue.SECRET_MENTIONED in cmd.issues) return Plan(Phrases.secret, emptyList(), st)
         if (ParseIssue.EMPTY in cmd.issues) return Plan(Phrases.notUnderstood, emptyList(), st)
 
+        // Waiting for "yes" after the read-back: "yes send it", "go ahead", "open M-PESA" with no new
+        // details all mean the same as "yes".
+        val d0 = st.draft
+        if (st.expecting == Expectation.CONFIRMATION && d0 != null && d0.isComplete && cmd.slots.isEmpty &&
+            (cmd.intent == IntentType.OPEN_PROVIDER || cmd.intent.paymentType() == d0.type)
+        ) return confirm(st)
+
         return when (cmd.intent) {
             IntentType.CANCEL -> Plan(Phrases.cancelled, listOf(PlannedAction.CancelSession), DialogState(lang = lang), cancelled = true)
             IntentType.HELP -> Plan(Phrases.help, listOf(PlannedAction.ShowHelp), st)
@@ -102,7 +109,7 @@ class ConversationPlanner(
         val d = st.draft ?: return Plan(Phrases.notUnderstood, emptyList(), st)
         val missing = d.missing.firstOrNull()
         if (missing != null) return Plan(Phrases.ask(missing, d.type), emptyList(), st.copy(expecting = expectationFor(missing)))
-        return Plan(Phrases.reviewOnScreen, listOf(PlannedAction.OpenReview), st.copy(expecting = Expectation.NONE))
+        return Plan(Phrases.proceeding, listOf(PlannedAction.Proceed), st.copy(expecting = Expectation.NONE))
     }
 
     /** UNKNOWN intent: interpret as the answer to whatever we asked. */
@@ -120,7 +127,7 @@ class ConversationPlanner(
             val r = issueReply(cmd.issues)
             if (r != null) return Plan(r, emptyList(), st)
             val missing = d.missing.firstOrNull()
-            return if (missing != null) Plan(Phrases.notUnderstood, emptyList(), st) else Plan(Phrases.reviewOnScreen, emptyList(), st)
+            return if (missing != null) Plan(Phrases.notUnderstood, emptyList(), st) else Plan(Phrases.reviewOnScreen, emptyList(), st.copy(expecting = Expectation.CONFIRMATION))
         }
         return applySlots(d, cmd.slots, cmd.issues, st, null, isCorrection = false)
     }
@@ -210,9 +217,8 @@ class ConversationPlanner(
             expecting = expectationFor(missing)
         } else {
             actions += PlannedAction.PrepareFields(d.id, d.version)
-            actions += PlannedAction.OpenReview
             reply = if (isCorrection) Phrases.updated(d) else Phrases.readBack(d)
-            expecting = Expectation.NONE
+            expecting = Expectation.CONFIRMATION
         }
         val full = prefix?.let { Reply("${it.en} ${reply.en}", "${it.sw} ${reply.sw}") } ?: reply
         return Plan(full, actions, st.copy(draft = d, expecting = expecting, pendingChoices = emptyList()), draftChanged = changed)
@@ -249,4 +255,12 @@ class ConversationPlanner(
         businessNumber = b.businessNumber ?: a.businessNumber, accountRef = b.accountRef ?: a.accountRef,
         providerMentioned = a.providerMentioned || b.providerMentioned, choiceIndex = b.choiceIndex,
     )
+}
+
+private fun IntentType.paymentType(): PaymentType? = when (this) {
+    IntentType.SEND_MONEY -> PaymentType.SEND_MONEY
+    IntentType.BUY_GOODS -> PaymentType.BUY_GOODS
+    IntentType.PAYBILL -> PaymentType.PAYBILL
+    IntentType.AIRTIME -> PaymentType.AIRTIME
+    else -> null
 }

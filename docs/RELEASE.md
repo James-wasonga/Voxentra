@@ -1,9 +1,14 @@
 # Release instructions
 
 > Do not publish until device testing (`docs/DEVICE_TESTING.md`) and the Play-policy items below are done.
-> Nothing in this repository has been pushed, signed for release or uploaded.
+> Nothing in this repository has been pushed or uploaded.
 
-## 1. Create an upload key (once, kept OFF the repository)
+**Current key (this PC):** a release key was created on 2026-12-15 at `F:\AndroidDev\keys\voxentra-release.keystore`
+(alias `voxentra`). Its passwords are only in the git-ignored `keystore.properties` in the project root.
+**Back up both files somewhere safe** (password manager plus an offline copy). Every update you send to
+friends must be signed with this same key, or Android refuses to install it over the old version.
+
+## 1. Create an upload key (once, kept OFF the repository; already done on this PC, see above)
 ```powershell
 keytool -genkeypair -v -keystore F:\keys\voxentra-upload.jks -alias voxentra -keyalg RSA -keysize 4096 -validity 10000
 ```

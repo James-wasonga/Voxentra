@@ -13,10 +13,10 @@
     <string name="rv_provider_live">M-PESA (real money)</string>
     <string name="rv_contact_note">Name is from your phone contacts. M-PESA will show the registered name. Check that it matches.</string>
     <string name="rv_pin_notice">Voxentra never asks for your M-PESA PIN. You enter it only inside M-PESA, and you confirm the payment there yourself.</string>
-    <string name="rv_live_notice">Voxentra will open M-PESA and guide you. It cannot fill in or confirm anything there.</string>
+    <string name="rv_live_notice">Voxentra opens M-PESA. In SIM Toolkit it fills in these details for you; you check them and enter your PIN in M-PESA yourself. It never confirms for you.</string>
     <string name="rv_sim_notice">The simulator will be filled in for you. You still tap every confirmation yourself.</string>
     <string name="rv_read_aloud">Read details aloud</string>
-    <string name="rv_unlock">Unlock with your phone lock</string>
+    <string name="rv_unlock">Unlock and open M-PESA</string>
     <string name="rv_unlock_note">This only proves it\'s you to Voxentra. It is not your M-PESA PIN and does not approve the payment.</string>
     <string name="rv_unlocked">Unlocked for this payment</string>
     <string name="rv_unlock_title">Confirm it\'s you</string>

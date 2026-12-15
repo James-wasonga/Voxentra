@@ -23,7 +23,7 @@ class MpesaAdapterTest {
         val launched = mutableListOf<String>()
         override fun isInstalled(pkg: String) = pkg in installed
         override fun hasLauncher(pkg: String) = launcher && pkg in installed
-        override fun launch(pkg: String): AdapterResult { launched += pkg; return AdapterResult.Done }
+        override fun launch(pkg: String, freshTask: Boolean): AdapterResult { launched += pkg; return AdapterResult.Done }
         var trustValue: PackageTrust? = PackageTrust("com.android.vending", false, "aa11")
         override fun trust(pkg: String) = trustValue
     }

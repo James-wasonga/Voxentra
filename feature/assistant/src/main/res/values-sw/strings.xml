@@ -59,4 +59,10 @@
     <string name="as_own_number">Namba yako mwenyewe</string>
     <string name="as_contact_note">Jina kutoka anwani zako, halijathibitishwa na M-PESA</string>
     <string name="as_clear_chat">Futa mazungumzo</string>
+    <string name="as_provider_live_assist">Huduma: M-PESA SIM Toolkit. Sema ndiyo na Voxentra itaifungua na kujaza maelezo. Wewe unaweka PIN yako ndani ya M-PESA tu.</string>
+    <string name="as_assist_off">Voxentra inaweza kukujazia M-PESA SIM Toolkit huduma yake ya ufikivu ikiwashwa.</string>
+    <string name="as_assist_turn_on">Washa</string>
+    <string name="as_send_live">Tuma kwa M-PESA</string>
+    <string name="as_send_sim">Tuma kwenye kiigaji</string>
+    <string name="as_start_over">Anza upya</string>
 </resources>

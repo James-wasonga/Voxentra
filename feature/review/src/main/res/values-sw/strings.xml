@@ -13,10 +13,10 @@
     <string name="rv_provider_live">M-PESA (pesa halisi)</string>
     <string name="rv_contact_note">Jina limetoka kwa anwani za simu yako. M-PESA itaonyesha jina lililosajiliwa. Hakikisha yanalingana.</string>
     <string name="rv_pin_notice">Voxentra haitawahi kukuuliza PIN yako ya M-PESA. Unaiweka ndani ya M-PESA pekee, na unathibitisha malipo huko wewe mwenyewe.</string>
-    <string name="rv_live_notice">Voxentra itafungua M-PESA na kukuongoza. Haiwezi kujaza wala kuthibitisha chochote huko.</string>
+    <string name="rv_live_notice">Voxentra inafungua M-PESA. Kwenye SIM Toolkit inakujazia maelezo haya; wewe unayakagua na kuweka PIN yako ndani ya M-PESA mwenyewe. Haithibitishi kwa niaba yako.</string>
     <string name="rv_sim_notice">Kiigaji kitajazwa kwa ajili yako. Bado unabonyeza kila uthibitisho wewe mwenyewe.</string>
     <string name="rv_read_aloud">Soma maelezo kwa sauti</string>
-    <string name="rv_unlock">Fungua kwa kufuli ya simu</string>
+    <string name="rv_unlock">Fungua kwa kufuli na ufungue M-PESA</string>
     <string name="rv_unlock_note">Hii inathibitisha tu kwa Voxentra kuwa ni wewe. Si PIN yako ya M-PESA na haiidhinishi malipo.</string>
     <string name="rv_unlocked">Imefunguliwa kwa malipo haya</string>
     <string name="rv_unlock_title">Thibitisha ni wewe</string>

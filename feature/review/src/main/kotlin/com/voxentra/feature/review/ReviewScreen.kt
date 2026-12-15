@@ -145,11 +145,13 @@ fun ReviewScreen(onClose: () -> Unit, vm: ReviewViewModel = hiltViewModel()) {
                 )
             }
 
-            Button(
-                onClick = { vm.handoff(acknowledgeDuplicate = false) },
-                enabled = !st.busy && (!st.authRequired || st.authenticated),
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).heightIn(min = 60.dp),
-            ) { Text(stringResource(if (sim) R.string.rv_continue_sim else R.string.rv_continue_live), style = MaterialTheme.typography.titleMedium) }
+            if (!st.authRequired || st.authenticated) {
+                Button(
+                    onClick = { vm.handoff(acknowledgeDuplicate = false) },
+                    enabled = !st.busy,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).heightIn(min = 60.dp),
+                ) { Text(stringResource(if (sim) R.string.rv_continue_sim else R.string.rv_continue_live), style = MaterialTheme.typography.titleMedium) }
+            }
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedButton(onClick = onClose, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text(stringResource(R.string.rv_edit)) }
                 TextButton(onClick = vm::cancel, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text(stringResource(R.string.rv_cancel)) }

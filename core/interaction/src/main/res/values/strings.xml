@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="vx_accessibility_label">Voxentra provider assistant</string>
-    <string name="vx_accessibility_description">Voxentra uses this service only while you use a supported payment app (M-PESA, SIM Toolkit) or the Voxentra simulator. It checks which screen is open so it can guide you, and, only where the provider permits it, helps open screens or fill in the recipient and amount you spoke. It never reads, records or enters your PIN, never presses the final confirm button, and stops observing on any PIN or authorization screen. Turn it off at any time in Accessibility settings.</string>
+    <string name="vx_accessibility_description">Voxentra uses this service only for SIM Toolkit, the M-PESA app and its own simulator, and only after you say yes to a payment you asked for. It then opens the right M-PESA menu and fills in the number, till, account and amount you spoke. It stops the moment M-PESA asks for your PIN: it never reads, records or enters your PIN and never presses the final confirm. Nothing is stored or sent. Turn it off at any time in Accessibility settings.</string>
 </resources>

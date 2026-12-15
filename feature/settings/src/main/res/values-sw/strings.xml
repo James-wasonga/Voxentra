@@ -11,17 +11,17 @@
     <string name="st_rate">Kasi ya kuongea: %1$s×</string>
     <string name="st_sec_wake">Neno la kuamsha</string>
     <string name="st_wake">Sikiliza \"Hello Voxentra\" / \"Mambo Voxentra\"</string>
-    <string name="st_wake_note">Inafanya kazi tu ukianzisha kipindi cha muda kutoka kwenye programu. Arifa inaonekana wakati inasikiliza. Sauti inachakatwa na huduma ya sauti ya simu yako na haihifadhiwi na Voxentra.</string>
+    <string name="st_wake_note">Sema "Mambo Voxentra" programu ikiwa wazi, na kwa dakika chache baada ya kuiacha. Arifa inaonekana wakati inasikiliza. Sauti inachakatwa na huduma ya sauti ya simu yako na haihifadhiwi na Voxentra.</string>
     <string name="st_wake_sensitivity">Unyeti</string>
     <string name="st_sens_strict">Kali</string>
     <string name="st_sens_normal">Kawaida</string>
     <string name="st_sens_lenient">Nafuu</string>
-    <string name="st_wake_minutes">Urefu wa kipindi: dakika %1$d</string>
+    <string name="st_wake_minutes">Endelea kusikiliza baada ya kuacha programu: dakika %1$d</string>
     <string name="st_sec_mode">Malipo</string>
     <string name="st_mode_sim">Hali ya kuigiza (inapendekezwa kujaribu Voxentra)</string>
-    <string name="st_mode_live">Hali halisi: fungua M-PESA na uniongoze</string>
+    <string name="st_mode_live">Hali halisi: M-PESA halisi</string>
     <string name="st_live_confirm_title">Badilisha kwenda hali halisi?</string>
-    <string name="st_live_confirm_body">Katika hali halisi Voxentra inafungua M-PESA halisi na kukuongoza hatua kwa hatua. Wewe unaandika maelezo na PIN yako ndani ya M-PESA, na pesa halisi inatumwa tu ukithibitisha huko. Voxentra haiwezi kuona wala kuthibitisha matokeo.</string>
+    <string name="st_live_confirm_body">Katika hali halisi Voxentra inafungua M-PESA halisi. Kwenye SIM Toolkit (huduma yake ya ufikivu ikiwa imewashwa) inajaza maelezo uliyotamka; vinginevyo inakusomea hatua. Wewe ndiye unaweka PIN na kuthibitisha ndani ya M-PESA, na pesa halisi inatumwa hapo tu. Voxentra haiwezi kuona wala kuthibitisha matokeo.</string>
     <string name="st_live_confirm_yes">Tumia hali halisi</string>
     <string name="st_live_confirm_no">Baki kwenye kuigiza</string>
     <string name="st_device_auth">Hitaji kufungua simu kabla ya kuendelea</string>
@@ -68,12 +68,12 @@
 
     <string name="ad_title">Taarifa ya huduma ya ufikivu</string>
     <string name="ad_what">Inachofikia</string>
-    <string name="ad_what_body">Ukiwasha huduma ya ufikivu ya Voxentra, inaweza kusoma aina na mpangilio wa skrini (kwa mfano, kama sehemu ya PIN inaonyeshwa) ndani ya programu ya M-PESA, SIM Toolkit na Voxentra pekee.</string>
+    <string name="ad_what_body">Ukiwasha huduma ya ufikivu ya Voxentra, inaweza kusoma menyu, maswali na vitufe vya SIM Toolkit, programu ya M-PESA na Voxentra pekee, na kuvibonyeza au kuvijaza.</string>
     <string name="ad_why">Kwa nini</string>
-    <string name="ad_why_body">Ili kutambua M-PESA inapoomba PIN yako ili Voxentra iache kusikiliza, na kuangalia skrini iliyo wazi unapotumia uchunguzi. Haiandiki PIN yako, haithibitishi malipo, na haichukui hatua yenyewe.</string>
+    <string name="ad_why_body">Ukikubali malipo kwa kusema ndiyo, Voxentra inafungua M-PESA kwenye SIM Toolkit, inachagua menyu sahihi (kwa mfano Tuma Pesa), na inajaza namba, till, akaunti na kiasi ulichotamka. Inasimama mara tu M-PESA inapoomba PIN yako: wewe unaweka PIN na kuthibitisha ndani ya M-PESA mwenyewe. Haiandiki PIN yako, haithibitishi malipo, na haifanyi chochote usichoomba.</string>
     <string name="ad_data">Data yako</string>
-    <string name="ad_data_body">Ni hesabu na ishara za ndiyo/hapana za skrini pekee zinazotumika. Hakuna maandishi ya skrini, namba wala majina yanayohifadhiwa au kutumwa popote. Hakuna kinachotoka kwenye simu yako.</string>
-    <string name="ad_optional">Hii ni hiari. Voxentra inafanya kazi bila hiyo. Unaweza kuondoa ridhaa wakati wowote.</string>
+    <string name="ad_data_body">Maandishi ya skrini yanasomwa tu wakati Voxentra inajaza malipo yako, na kwenye kumbukumbu pekee. Hakuna kinachohifadhiwa wala kutumwa popote, na hakuna kinachosomwa kwenye skrini za PIN. Hakuna kinachotoka kwenye simu yako.</string>
+    <string name="ad_optional">Hii ni hiari. Bila hiyo, Voxentra inafungua M-PESA na kukusomea hatua badala yake. Unaweza kuondoa ridhaa wakati wowote.</string>
     <string name="ad_accept">Nakubali</string>
     <string name="ad_decline">Hapana, asante</string>
     <string name="ad_withdraw">Ondoa ridhaa</string>
@@ -91,4 +91,8 @@
     <string name="hi_outcome_SIMULATED_APPROVED">Idhini ya kuigiza</string>
     <string name="hi_outcome_SIMULATED_DECLINED">Kuigiza, haijakamilika</string>
     <string name="hi_outcome_ERROR">Imesimamishwa</string>
+    <string name="st_live_iface">Njia ya M-PESA</string>
+    <string name="st_live_iface_auto">Moja kwa moja (SIM Toolkit pale Voxentra inapoweza kuijaza)</string>
+    <string name="st_live_iface_stk">SIM Toolkit (Voxentra inajaza maelezo)</string>
+    <string name="st_live_iface_app">Programu ya M-PESA (inaifungua na kukusomea hatua)</string>
 </resources>

@@ -13,7 +13,7 @@ class AndroidPackageOps(private val context: Context) : PackageOps {
     private val device = DeviceInteraction(context)
     override fun isInstalled(pkg: String) = device.isInstalled(pkg)
     override fun hasLauncher(pkg: String) = device.hasLauncher(pkg)
-    override fun launch(pkg: String): AdapterResult = device.launch(pkg)
+    override fun launch(pkg: String, freshTask: Boolean): AdapterResult = device.launch(pkg, freshTask)
 
     override fun trust(pkg: String): PackageTrust? = runCatching {
         val pm = context.packageManager

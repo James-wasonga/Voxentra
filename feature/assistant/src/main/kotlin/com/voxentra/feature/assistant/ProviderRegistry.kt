@@ -3,6 +3,8 @@ package com.voxentra.feature.assistant
 import android.content.Context
 import com.voxentra.core.interaction.ExternalScreenObserver
 import com.voxentra.core.interaction.ProviderAdapter
+import com.voxentra.core.interaction.automation.AccessibilityUiDriver
+import com.voxentra.core.model.LiveInterface
 import com.voxentra.core.model.OperatingMode
 import com.voxentra.provider.mock.MockProviderAdapter
 import com.voxentra.provider.mpesa.AndroidPackageOps
@@ -22,18 +24,33 @@ class ProviderRegistry @Inject constructor(@ApplicationContext context: Context)
     private val ops = AndroidPackageOps(context)
 
     val mock: MockProviderAdapter = MockProviderAdapter.create(context, scope)
+    /** Mirrors the user's accessibility-disclosure consent (set by the coordinator from settings). */
+    @Volatile var assistConsent: Boolean = false
+    @Volatile var liveInterface: LiveInterface = LiveInterface.AUTO
+
     val mpesaApp = MpesaAdapter(MpesaInterface.APP, ops, ExternalScreenObserver.signal, scope)
-    val mpesaStk = MpesaAdapter(MpesaInterface.SIM_TOOLKIT, ops, ExternalScreenObserver.signal, scope)
+    val mpesaStk = MpesaAdapter(
+        MpesaInterface.SIM_TOOLKIT, ops, ExternalScreenObserver.signal, scope,
+        driver = AccessibilityUiDriver, assistConsent = { assistConsent },
+    )
 
     val all: List<ProviderAdapter> get() = listOf(mock, mpesaApp, mpesaStk)
 
-    /** Live mode prefers the M-PESA app when installed, else SIM Toolkit, else the app adapter (guidance only). */
+    /**
+     * Live mode: the user's choice, or AUTO = SIM Toolkit when Voxentra can fill it in (fastest:
+     * the user only enters the PIN), else the M-PESA app when installed, else SIM Toolkit.
+     */
     fun active(mode: OperatingMode): ProviderAdapter = when (mode) {
         OperatingMode.MOCK -> mock
-        OperatingMode.LIVE_HANDOFF -> when {
-            mpesaApp.installedPackage != null -> mpesaApp
-            mpesaStk.installedPackage != null -> mpesaStk
-            else -> mpesaApp
+        OperatingMode.LIVE_HANDOFF -> when (liveInterface) {
+            LiveInterface.SIM_TOOLKIT -> mpesaStk
+            LiveInterface.MPESA_APP -> mpesaApp
+            LiveInterface.AUTO -> when {
+                mpesaStk.canAssist() -> mpesaStk
+                mpesaApp.installedPackage != null -> mpesaApp
+                mpesaStk.installedPackage != null -> mpesaStk
+                else -> mpesaApp
+            }
         }
     }
 }

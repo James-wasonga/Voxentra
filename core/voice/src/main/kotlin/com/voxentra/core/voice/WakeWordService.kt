@@ -29,7 +29,8 @@ import javax.inject.Inject
 /**
  * Opt-in wake-word session (spec §7): a microphone foreground service with a persistent
  * notification and Stop action. It must be started while Voxentra is visible (Android FGS rules),
- * stops itself after the configured number of minutes, yields the microphone to the assistant,
+ * keeps listening while Voxentra is on screen and stops itself the configured number of minutes
+ * after Voxentra leaves the screen, yields the microphone to the assistant,
  * and pauses entirely during sensitive provider authorization.
  *
  * Detection uses the platform recogniser's partial results matched against
@@ -42,6 +43,7 @@ class WakeWordService : LifecycleService() {
     @Inject lateinit var engine: SpeechEngine
 
     private var loop: Job? = null
+    private var timer: Job? = null
     private var sensitivity = 1
     private var language = LanguagePreference.AUTO
 
@@ -73,9 +75,15 @@ class WakeWordService : LifecycleService() {
         WakeEvents.setRunning(true)
         loop?.cancel()
         loop = lifecycleScope.launch { listenLoop() }
-        lifecycleScope.launch {
-            delay(minutes * 60_000L)
-            stopSession()
+        timer?.cancel()
+        timer = lifecycleScope.launch {
+            // Listen for as long as Voxentra is on screen, then for [minutes] more after it leaves.
+            var lastForeground = System.currentTimeMillis()
+            while (true) {
+                if (ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) lastForeground = System.currentTimeMillis()
+                if (System.currentTimeMillis() - lastForeground > minutes * 60_000L) { stopSession(); break }
+                delay(5_000)
+            }
         }
         return START_NOT_STICKY
     }

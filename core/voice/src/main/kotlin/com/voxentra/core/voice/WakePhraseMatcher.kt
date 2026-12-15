@@ -12,7 +12,7 @@ import com.voxentra.core.language.Normalizer
 object WakePhraseMatcher {
     private val STRICT = Regex("^\\s*(hello|hi|hey|mambo|habari)\\s+voxentra\\b[\\s,.!]*", RegexOption.IGNORE_CASE)
     private val GREETED = Regex(
-        "\\b(hello|hallo|hi|hey|mambo|habari|sasa)\\s+(voxentra|vox\\s?entra|voxentera|voxsentra|boxentra|box\\s?entra|vox\\s?centra|voxantra)\\b[\\s,.!]*",
+        "\\b(hello|hallo|helo|hi|hey|ok|okay|mambo|habari|sasa|niaje)\\s+(voxentra|vox\\s?entra|voxentera|voxsentra|boxentra|box\\s?entra|vox\\s?centra|box\\s?centra|vox\\s?center|box\\s?center|voxantra|vaxentra|voxenta|vox\\s?enter|box\\s?enter|fox\\s?entra|vox\\s?sentra)\\b[\\s,.!]*",
         RegexOption.IGNORE_CASE,
     )
 

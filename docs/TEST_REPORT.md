@@ -64,7 +64,11 @@ Pending. Use the checklist in `docs/DEVICE_TESTING.md` §4–§5 (D1–D17) and 
 
 | # | Result | Device / Android | Notes |
 |---|---|---|---|
-| D1–D17 | not run | — | — |
+| Live STK send money to the PIN prompt | **PASS** (owner-reported, PIN cancelled) | JamboPhone JP1 / Android 13 | v0.9 build; see PROVIDER_CAPABILITIES §6 |
+| White screen on "Open M-PESA" | Explained: the M-PESA app hangs on this phone even from the home screen | same | Launch flags now match the launcher |
+| Wake phrase | Was off by default (v0.8); now on by default and active while the app is open | same | Recogniser accuracy for "Voxentra" not measured |
+| Stuck after a live handoff | Reproduced in code: a new command after handoff was refused | — | Fixed: new requests close the previous handoff; Back / Start over added |
+| D1–D17 | not run as a full checklist | — | — |
 
 ## 6. Artifacts
 - `app/build/outputs/apk/debug/app-debug.apk` (23.5 MB, debug-signed, installable)

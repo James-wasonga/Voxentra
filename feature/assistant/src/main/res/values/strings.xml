@@ -59,4 +59,10 @@
     <string name="as_own_number">Your own number</string>
     <string name="as_contact_note">Name from your contacts, not verified by M-PESA</string>
     <string name="as_clear_chat">Clear conversation</string>
+    <string name="as_provider_live_assist">Provider: M-PESA SIM Toolkit. Say yes and Voxentra opens it and fills in the details. You only enter your PIN in M-PESA.</string>
+    <string name="as_assist_off">Voxentra can fill in M-PESA SIM Toolkit for you once its accessibility service is on.</string>
+    <string name="as_assist_turn_on">Turn on</string>
+    <string name="as_send_live">Send with M-PESA</string>
+    <string name="as_send_sim">Send in simulator</string>
+    <string name="as_start_over">Start over</string>
 </resources>
