@@ -5,8 +5,8 @@
 > co-author or attribution lines (owner's instruction).
 
 ## Current state
-- **Phase:** 5 of 8, provider adapters (phases 1–4 merged into `main`)
-- **Branch:** `feat/05-mpesa-adapter`
+- **Phase:** 6 of 8, security and accessibility (phases 1–5 merged into `main`)
+- **Branch:** `feat/06-security-accessibility`
 - **Latest commit:** see `git log -1`
 - **Exact next action:** see the bottom of this file
 
@@ -34,8 +34,8 @@ $env:JAVA_HOME="F:\AndroidDev\jdk21"; $env:ANDROID_HOME="F:\AndroidDev\sdk"; $en
 | 2 | feat/02-foundation | ✅ merged |
 | 3 | feat/03-voice-intelligence | ✅ merged |
 | 4 | feat/04-interaction-engine | ✅ merged |
-| 5 | feat/05-mpesa-adapter | in progress |
-| 6 | feat/06-security-accessibility | pending |
+| 5 | feat/05-mpesa-adapter | ✅ merged |
+| 6 | feat/06-security-accessibility | in progress |
 | 7 | feat/07-product-experience | pending |
 | 8 | feat/08-testing-release | pending |
 
@@ -79,6 +79,10 @@ $env:JAVA_HOME="F:\AndroidDev\jdk21"; $env:ANDROID_HOME="F:\AndroidDev\sdk"; $en
   - `AccessibilityActuator` uses view-id selectors only. It refuses unless the capability is granted, the package is allowed and the gate is open, and never writes to password fields.
   - The accessibility service closes observation on PIN screens and observes nothing while the gate is closed.
 
+- Phase 5 adapters:
+  - `provider:mock` `MockProviderAdapter`: all capabilities with SIMULATION evidence. It drives the in-process simulator, the authorization screen maps to SENSITIVE, and it never submits.
+  - `provider:mpesa` `MpesaAdapter` (APP and SIM_TOOLKIT variants): guided handoff, plus launch when installed. Navigation and preparation are hard-denied. Bilingual masked guidance steps. `AndroidPackageOps`.
+
 ## Pending functionality
 Phases 2–8 per spec: Hilt, Room, DataStore, the language engine and corpus, the voice pipeline, the session state machine, adapters, security, the full UX, tests, docs and release.
 
@@ -112,6 +116,7 @@ Phase 3 (2026-12-15, JVM unit tests): **BUILD SUCCESSFUL**, 67 tests, 0 failures
 - Corpus (in-sample, 136 rows): 100% intent, 100% all-slot, 14/14 rejections caught.
 - **Held-out, first run before any fixes (45 rows): intent 95.6%, all-slot 93.3%, fully correct 88.9%, rejection recall 80% (4/5).** After fixing 4 generalisable gaps it is 45/45, but that later figure is in-sample.
 - Phase 4: core:interaction 16 tests (13 controller safety scenarios), 0 failures.
+- Phase 5: provider:mock 11 tests (4 integration through controller → adapter → simulator), provider:mpesa 5 tests, 0 failures.
 - These are typed-text results. Accuracy on real speech-recogniser output is **not yet measured** and needs the device.
 
 ## Physical device testing requirements
