@@ -61,7 +61,14 @@ adb install -r app\build\outputs\apk\release\app-release.apk
 ```
 
 ### Share it with friends (before Play Store)
-Send them the signed **release** APK (`app\build\outputs\apk\release\app-release.apk`, about 3 MB). Always
+**Download link (always the newest version):**
+https://github.com/James-wasonga/Voxentra/releases/latest/download/Voxentra.apk
+
+For each new version, raise `versionCode`/`versionName` in `app/build.gradle.kts`, build the release
+APK and attach it as `Voxentra.apk` to a new GitHub Release; the link above then serves it. Friends
+download and open it again to update (it installs over the old version and keeps their settings).
+
+You can also send them the signed **release** APK (`app\build\outputs\apk\release\app-release.apk`, about 3 MB). Always
 sign with the same key (see `docs/RELEASE.md`), or updates won't install over the old version. Ways to
 share it: WhatsApp or Telegram as a file, a Google Drive link set to "anyone with the link", a GitHub
 Release on your repository, or Firebase App Distribution (free, tracks testers). On their phone:
