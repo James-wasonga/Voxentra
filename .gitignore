@@ -22,3 +22,4 @@ signing.properties
 # Logs / device dumps
 *.log
 device-reports/raw/
+bin/
