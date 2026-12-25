@@ -82,7 +82,7 @@ Release on your repository, or Firebase App Distribution (free, tracks testers).
 ## Try the simulator demo
 1. Open Voxentra and go through the introduction. Allow the microphone.
 2. The amber banner says **SIMULATION MODE**. Tap the mic and say, for example:
-   - "Send 500 shillings to 0712 345 678"
+   - "Send 500 shillings to 0712 *** 678"
    - "Lipa mia mbili kwa till 123456"
    - "Nataka kutuma pesa", then answer the questions
 3. Tap **Review details** to check the summary, then tap **Unlock with your phone lock**, then **Continue in simulator**.
